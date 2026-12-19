@@ -254,6 +254,18 @@ body.portrait #reel[data-state=idle] .twink{opacity:0}
 #panel.pause .home{left:-15rem;right:auto;display:grid;place-items:center}
 #panel.pause .home:focus-visible{outline:6rem solid #8044de;outline-offset:5rem}
 #panel.pause .home svg{width:55%;height:55%}
+#panel.pause .grownups{margin-top:18rem;min-height:40px;padding:9rem 22rem;gap:.42em;font:clamp(14px,28rem,23px) Fredoka;border-radius:4em;background:#f1e9fa;color:#634180}
+#panel.pause .grownups svg{width:1.1em;height:1.1em}
+#storeViewer{padding:0;border:0;margin:auto;background:transparent;overflow:visible;touch-action:auto;color:var(--plum);max-width:100%;max-height:100%}
+#storeViewer::backdrop{background:#39254abf}
+#storeViewer .handoff{padding:clamp(20px,4vmin,34px);width:min(410px,90vw);font:17px/1.38 Fredoka;border-radius:28px;background:#fffaf0;box-shadow:inset 0 -5px #ffdfb8;text-align:center;max-height:92dvh;overflow:auto}
+#storeViewer h2{font:32px Lilita;margin:0;color:#62318a}
+#storeViewer p{margin:14px 0 18px}
+#storeViewer button{padding:12px 20px;border-radius:28px;background:#eee2ff;min-height:46px;width:100%;margin-top:8px;color:#60277e;touch-action:manipulation}
+#storeViewer button:first-of-type{background:#643391;color:white}
+#storeViewer button:focus-visible{outline:3px solid #a46dd2;outline-offset:2px}
+#storeFrame{width:100vw;height:100vh;height:100dvh;display:block;border:0;background:#fffaf0;touch-action:auto}
+@media(max-height:420px){#panel.pause{padding-block:23rem}#panel.pause .grownups{margin-top:8rem;min-height:34px}#storeViewer .handoff{padding:14px 24px}#storeViewer h2{font-size:26px}#storeViewer p{margin:8px 0}}
 #toyRoom{position:fixed;inset:0;box-sizing:border-box;border:0;margin:0;width:100%;height:100%;max-width:none;max-height:none;padding:0;background:#9beaff;overflow:hidden}
 #toyRoom::backdrop{background:#8adef5}
 #panel.book .toRoom{position:absolute;left:28rem;top:27rem;background:linear-gradient(#fff5fd,#ffd8f1);padding:6rem 18rem 8rem 9rem;color:#96235d;border:3rem solid #ffabd8;border-radius:60rem;box-shadow:0 5rem 0 #d875af;font:31rem Lilita;gap:6rem}
@@ -571,5 +583,14 @@ OTHER DEALINGS IN THE FONT SOFTWARE.
 <img id="toySheet" src="../toys.webp" hidden alt="">
 <img id="foeSheet" src="../foes.webp" hidden alt="">
 <dialog id="toyRoom" aria-label="Squishy Playroom"><squishy-playroom></squishy-playroom></dialog>
-<script src="../game.js?v=6172a79f4c76"></script>
+<dialog id="storeViewer" aria-label="For grown-ups">
+ <div class="handoff">
+  <h2>For grown-ups</h2>
+  <p>Please pass the screen to a grown-up to see Rosie’s toy design. The game stays paused. There’s nothing to buy.</p>
+  <button type="button" data-do="stay" autofocus>Back to game</button>
+  <button type="button" data-do="store">Preview store</button>
+  <p class="loadMessage" role="status" hidden></p>
+ </div>
+</dialog>
+<script src="../game.js?v=333b83ba2f97"></script>
 </body></html>

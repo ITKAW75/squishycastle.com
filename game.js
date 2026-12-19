@@ -1634,7 +1634,8 @@ function showModal(name,page=Math.floor(g.pick/16)){
   title='Squishy Castle'
   body=closeButton+'<a class="home round custard" href="../" title="Squishy Castle home" aria-label="Return to the Squishy Castle page"><svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M2 10 11 2Q12 1 13 2L22 10Q24 12 21 13H20V20Q20 22 18 22H15V14H9V22H6Q4 22 4 20V13H3Q0 12 2 10Z"/></svg></a><div class="story">'+thumb(0)+'<b>›</b><b class="target">+</b>'+thumb(1)+'<b>+</b>'+thumb(2)+'</div>'+
    '<p class="wideLine">Pick a squishy and tap a + spot.<br>Put Frost beside Ember for Frostfire!<br>Tap Spin to get a surprise power.<br>Star Burst stuns visitors and boosts your team!</p>'+
-   '<div class="actionRow">'+(g.phase==='play'?'<button class="soft" data-do="retry">Restart wave</button>':'')+green('Resume','close')+'</div>'
+   '<div class="actionRow">'+(g.phase==='play'?'<button class="soft" data-do="retry">Restart wave</button>':'')+green('Resume','close')+'</div>'+
+   '<button type="button" class="grownups" data-do="grownups" aria-haspopup="dialog"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 8h16l1 13H3L4 8Z"/><path d="M8 10V7a4 4 0 1 1 8 0v3"/></svg>For grown-ups</button>'
  }else if(name==='reward'){
   title=reward.length>1?'New friends!':reward.length?'New friend!':'Wave clear!'
   const ids=reward.length?reward:[g.pick]
@@ -1673,7 +1674,56 @@ function closeCurrent(){
   else SFX.tap()
  }else SFX.tap()
 }
+// Keep the paused wave and spin intact. Only load the gallery after the handoff.
+function setupStorePreview(){
+ const viewer=$('storeViewer')
+ if(!viewer)return
+ const handoff=viewer.querySelector('.handoff')
+ const message=viewer.querySelector('.loadMessage')
+ const preview=viewer.querySelector('[data-do="store"]')
+ let loading
+ const back=()=>{if(viewer.open)viewer.close()}
+ viewer.querySelector('[data-do="stay"]').onclick=back
+ preview.onclick=()=>{
+  if(!viewer.open||$('storeFrame'))return
+  const frame=document.createElement('iframe')
+  frame.id='storeFrame'
+  frame.title='Rosie toy preview'
+  frame.src='../store/'
+  frame.referrerPolicy='no-referrer'
+  frame.hidden=true
+  preview.disabled=true
+  message.hidden=false
+  message.textContent='Opening the preview…'
+  viewer.appendChild(frame)
+  loading=setTimeout(()=>{
+   frame.remove()
+   preview.disabled=false
+   message.textContent='The preview could not open. Please try again later.'
+  },12000)
+ }
+ window.addEventListener('message',event=>{
+  const frame=$('storeFrame')
+  if(!viewer.open||!frame||event.origin!==location.origin||event.source!==frame.contentWindow)return
+  if(event.data==='castle:close-preview')back()
+  if(event.data==='castle:preview-ready'&&frame.hidden){
+   clearTimeout(loading)
+   handoff.hidden=true
+   frame.hidden=false
+   frame.focus()
+  }
+ })
+ viewer.addEventListener('close',()=>{
+  clearTimeout(loading)
+  $('storeFrame')?.remove()
+  handoff.hidden=false
+  preview.disabled=false
+  message.hidden=true
+  panel.querySelector('[data-do="grownups"]')?.focus({preventScroll:true})
+ })
+}
 function inputEvents(){
+ setupStorePreview()
  window.addEventListener('resize',fit)
  window.addEventListener('pointerdown',()=>SFX.unlock(),{capture:true})
  game.addEventListener('pointerdown',pointerDown)
@@ -1712,6 +1762,7 @@ function inputEvents(){
    moveStage(resume);prepare();SFX.reward();return
   }
   switch(el.dataset.do){
+   case 'grownups':if(modal==='pause')$('storeViewer')?.showModal();break
    case 'playroom':openPlayroom();break
    case 'page':showModal('book',1-leafPage);SFX.tap();break
    case 'close':case 'next':closeCurrent();break
@@ -1720,7 +1771,7 @@ function inputEvents(){
   }
  }
  window.addEventListener('keydown',e=>{
-  if($('toyRoom').open)return
+  if($('toyRoom').open||$('storeViewer')?.open)return
   SFX.unlock()
   if(e.key==='Escape'){
    if(modal)closeCurrent()
