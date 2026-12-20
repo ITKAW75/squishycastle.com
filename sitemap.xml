@@ -1,10 +1,20 @@
 <?xml version="1.0" encoding="UTF-8"?>
-<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">
+<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9" xmlns:video="http://www.google.com/schemas/sitemap-video/1.1">
   <url><loc>https://squishycastle.com/</loc></url>
   <url><loc>https://squishycastle.com/play/</loc></url>
   <url><loc>https://squishycastle.com/playroom/</loc></url>
   <url><loc>https://squishycastle.com/store/</loc></url>
-  <url><loc>https://squishycastle.com/trailer/</loc></url>
+  <url><loc>https://squishycastle.com/trailer/</loc>
+    <video:video>
+      <video:thumbnail_loc>https://squishycastle.com/thumbnail.jpg</video:thumbnail_loc>
+      <video:title>Squishy Castle official trailer</video:title>
+      <video:description>Watch the 36-second Squishy Castle trailer. Meet Rosie and her squishy army, then play this free tower defense game in your browser.</video:description>
+      <video:content_loc>https://squishycastle.com/trailer.mp4</video:content_loc>
+      <video:duration>36</video:duration>
+      <video:publication_date>2026-12-19T16:25:12-06:00</video:publication_date>
+      <video:family_friendly>yes</video:family_friendly>
+    </video:video>
+  </url>
   <url><loc>https://squishycastle.com/characters/</loc></url>
   <url><loc>https://squishycastle.com/characters/rosie/</loc></url>
   <url><loc>https://squishycastle.com/characters/frost/</loc></url>
