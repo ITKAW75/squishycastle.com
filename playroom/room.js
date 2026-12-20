@@ -281,7 +281,8 @@ class SquishyPlayroom extends HTMLElement {
       $('.back').onclick=()=>inGame.close()
       inGame.addEventListener('close',()=>{active=false;stop()})
     }else{
-      this.open()
+      const requested=location.hash.slice(1).toLowerCase()
+      this.open(toys.find(t=>t.name.toLowerCase()===requested)?.id??0)
       // A direct visit has no earlier game gesture to start Web Audio.
       const startMusic=()=>{if(!muted&&!document.hidden)music?.unlock()}
       window.addEventListener('pointerdown',startMusic,{capture:true})

@@ -86,6 +86,10 @@ function show(d,jump=false,remember=false){
  $('inbox').textContent='Each set would include one '+d.name+' squishy and the '+d.magic+' card.'
  $('paper').href=d.id===1?'rosie-card.pdf':'cards/'+d.id+'.pdf'
  $('paper').download=d.name+' - printable card and box art.pdf'
+ if($('profile')){
+  $('profile').href='../characters/'+d.slug+'/'
+  $('profile').textContent='Meet '+d.name+' and '+catalog[d.buddy-1].name
+ }
  const src=labels.map((_,i)=>'display/thumb/'+d.id+'-'+i+'.webp')
  $('gallery').innerHTML=labels.map((name,i)=>'<button type="button"><img alt="" src="'+src[i]+'">'+name+'</button>').join('')
  all('#gallery button').forEach((b,i)=>b.onclick=()=>view(i))
@@ -186,6 +190,7 @@ if(frame){
   if(e.key==='Escape'&&!drawer.open&&!lightbox.open){e.preventDefault();leave()}
  })
  $('signup').target='_blank'
+ for(const a of document.querySelectorAll('a[href^="../characters/"]'))a.target='_blank'
 }
 back.setAttribute('aria-label',frame?'Back to game':'Back to castle')
 let fetched=0

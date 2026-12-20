@@ -13,7 +13,7 @@
   <meta name="apple-mobile-web-app-capable" content="yes">
   <meta name="apple-mobile-web-app-title" content="Squishy Castle">
   <link rel="icon" type="image/webp" href="./favicon.webp">
-  <meta property="og:site_name" content="Verdant Isles">
+  <meta property="og:site_name" content="Squishy Castle">
   <meta property="og:type" content="website">
   <meta property="og:title" content="Squishy Castle • One little squishy. One BIG army!">
   <meta property="og:description" content="Meet Rosie and her sparkly army. Watch the trailer, collect 32 squishies and defend the castle in this free tower defense game.">
@@ -28,12 +28,24 @@
   <script type="application/ld+json">
   {
     "@context": "https://schema.org",
+    "@type": "WebSite",
+    "@id": "https://squishycastle.com/#site",
+    "name": "Squishy Castle",
+    "url": "https://squishycastle.com/",
+    "inLanguage": "en",
+    "publisher": {"@type": "Organization", "name": "Verdant Isles Studio", "url": "https://verdantisles.com/"}
+  }
+  </script>
+  <script type="application/ld+json">
+  {
+    "@context": "https://schema.org",
     "@type": "VideoGame",
     "@id": "https://squishycastle.com/#game",
     "name": "Squishy Castle",
     "description": "A free tower defense game for kids. Collect 32 squishies and pair their magic to defend a smiling castle across five lands.",
     "url": "https://squishycastle.com/",
     "image": "https://squishycastle.com/share.jpg",
+    "trailer": {"@id": "https://squishycastle.com/trailer/#trailer"},
     "screenshot": "https://squishycastle.com/team.webp",
     "genre": "Tower defense",
     "gamePlatform": "Web browser",
@@ -45,7 +57,7 @@
   </script>
   <link rel="preload" href="./lilita.woff2" as="font" type="font/woff2" crossorigin>
   <link rel="preload" href="./fredoka.woff2" as="font" type="font/woff2" crossorigin>
-  <link rel="stylesheet" href="./castle.css?v=b4d6ad3c4569">
+  <link rel="stylesheet" href="./castle.css?v=f2633d143e4d">
   <script src="./castle.js?v=36ba74f72f32" defer></script>
 </head>
 <body>
@@ -101,7 +113,10 @@
         <div class="words">
           <h2>One little squishy.<br><em>One BIG army!</em></h2>
           <p>Here come the crabs! Rosie needs your help to guard the smiling castle. Collect 32 squishies and send sparkles flying across five magical lands.</p>
-          <a class="text-link" href="#pairs">Meet the buddies <svg aria-hidden="true"><use href="#arrow"/></svg></a>
+          <nav class="story-links" aria-label="Explore Squishy Castle">
+            <a class="text-link" href="#pairs">Meet the buddies <svg aria-hidden="true"><use href="#arrow"/></svg></a>
+            <a class="text-link" href="./trailer/"><svg aria-hidden="true"><use href="#film"/></svg>Trailer &amp; transcript</a>
+          </nav>
         </div>
         <a class="movie" href="./trailer.mp4" data-watch aria-label="Watch the Squishy Castle trailer, 36 seconds">
           <img src="./thumbnail.jpg" alt="The Squishy Castle trailer with Rosie, Frost and Glimmer" width="1280" height="720" loading="lazy">
@@ -207,6 +222,7 @@
     <h2>Take the squishies home</h2>
     <p>Print a poster or match the buddy cards with a grown-up.</p>
     <div class="downloads">
+      <a href="./characters/"><svg aria-hidden="true"><use href="#book"/></svg>Meet all 44 characters</a>
       <a href="./buddy-cards.pdf" download="Squishy Castle - Checklist and buddy cards.pdf"><svg aria-hidden="true"><use href="#download"/></svg>Checklist &amp; cards <small>PDF</small></a>
       <a href="./poster.pdf" download="Squishy Castle - Poster.pdf"><svg aria-hidden="true"><use href="#download"/></svg>Castle poster <small>PDF</small></a>
     </div>

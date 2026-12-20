@@ -1322,7 +1322,7 @@ function updateHud(){
  $('hearts').innerHTML=Array.from({length:5},(_,i)=>'<svg aria-hidden="true" class="'+(i>=g.hearts?'gone':'')+'"><use href="#heart"/></svg>').join('')
  $('hearts').setAttribute('aria-label',g.hearts+' hearts left')
  const play=g.phase==='play'
- $('go').hidden=play;$('meter').hidden=!play
+ $('go').hidden=g.phase!=='ready';$('meter').hidden=!play
  lastMeter=-1
  soundIcon()
 }
@@ -1427,7 +1427,7 @@ async function openPlayroom(){
  if(dialog.open||trigger.disabled)return
  trigger.disabled=true
  try {
-  await import('./playroom/room.js?v=8c5dbf6ed649')
+  await import('./playroom/room.js?v=fad6933be4a8')
   if(modal!=='book'||!trigger.isConnected)return
   dialog.onclose=()=>{
    SFX.playroom(false)

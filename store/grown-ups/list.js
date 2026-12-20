@@ -125,7 +125,7 @@ $('join').onsubmit=e=>{
   picks=new Map(saved.items.map(it=>[it.id,it.qty]))
   $('summary').textContent=Array.from(picks,([id,q])=>catalog[id-1].name+' × '+q).join('  ·  ')
   $('link').value=location.origin+location.pathname+'#manage='+key
-  $('expiry').textContent='Your signup expires '+date(saved.expires)+'. Save your link now. No confirmation email will be sent.'
+  $('expiry').textContent='Your signup expires '+date(saved.expires)+'. Save your private link now. You’ll need it to change your list or leave.'
   $('copy').textContent='Copy private link'
   $('edit').onclick=()=>editor(saved)
   try{sessionStorage.removeItem('castle-store-picks-1')}catch{}

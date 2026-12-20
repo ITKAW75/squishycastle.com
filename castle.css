@@ -52,6 +52,10 @@ h1{position:absolute;left:2.0%;top:10.65%;width:32%;transform:rotate(-3deg);filt
 .words p{max-width:35ch;margin:1.1em 0 1em}
 .text-link{font-size:clamp(19px,1.6vw,25px);color:var(--purple);font-family:var(--bubble);gap:.4em}
 .text-link svg{width:.86em;height:.86em}
+.story-links{display:flex;align-items:center;flex-wrap:wrap;column-gap:1.2em}
+.story-links a{min-height:44px;font-size:clamp(18px,1.4vw,22px)}
+.story-links a[href="./trailer/"] svg{transform:none;width:1.12em;height:1.12em}
+@media(max-width:720px){.story-links{justify-content:center}}
 .movie,.shot{display:block;position:relative;background:white;border:.48vw solid white;border-radius:clamp(18px,2.1vw,35px);box-shadow:0 5px 0 #efc99a,0 14px 28px #91543123;isolation:isolate}
 .movie{transform:rotate(1.6deg)}
 .movie img,.shot img{border-radius:calc(clamp(18px,2.1vw,35px) - .48vw);background:#a1e8fe}

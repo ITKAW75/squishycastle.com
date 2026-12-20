@@ -1,0 +1,13 @@
+@font-face{font-family:Fredoka;src:url(../fredoka.woff2) format("woff2");font-weight:300 700;font-display:swap}
+*{box-sizing:border-box}
+[hidden]{display:none}
+body{margin:0;min-height:100svh;display:grid;place-items:center;background:#84defb linear-gradient(180deg,#82dcfa 5%,#c1f6ff 55%,#d9f9ad);position:relative;color:#4a2f76;font:500 1.1rem/1.44 Fredoka,system-ui,sans-serif}
+body:before{position:absolute;inset:0;content:"";background:center/cover url(../meadow.webp);opacity:.58;z-index:-1}
+main{max-width:34rem;text-align:center;padding: max(1.4rem,env(safe-area-inset-top)) max(1.25rem,env(safe-area-inset-right)) max(1.5rem,env(safe-area-inset-bottom)) max(1.25rem,env(safe-area-inset-left))}
+img{width:min(55vw,17rem);height:auto;margin:0 auto -.5rem;position:relative}
+article{padding:clamp(1.35rem,5vw,2.3rem);background:#fffbf3;border:.35rem solid white;box-shadow:0 .4rem #e7b1ac,0 1rem 2rem #48226638;border-radius:2rem}
+h1{font-weight:700;font-size:clamp(1.55rem,5vw,2rem);margin:0;line-height:1.1}
+button,a{display:block;margin:1rem auto;padding:.8rem 1rem;cursor:pointer;font:inherit;font-weight:650;color:#593486}
+button{background:#6633a6;color:white;border:0;border-radius:2rem;box-shadow:0 .25rem #3a1875}
+.small{font:400 .9rem/1.5 system-ui,sans-serif;color:#5f536a;margin:0}
+:focus-visible{outline:4px solid #1686be;outline-offset:4px}
