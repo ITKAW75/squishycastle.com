@@ -7,10 +7,15 @@ const typeName=d=>d.type==='friend'?'Castle Crew':'Lava League'
 const historyKey='castle-store-picks-1'
 let saved=''
 try{saved=sessionStorage.getItem(historyKey)||''}catch{}
-let selected=readPicks(saved),current=catalog.find(e=>e.slug===location.hash.slice(1))||catalog[0],tab=0,filter='all'
+let selected=readPicks(saved),current=catalog.find(e=>e.slug===location.hash.slice(1))||catalog[0],tab=1,filter='all'
 const sprite=d=>'art/'+d.id+'.webp'
 const portrait=d=>'portraits/'+d.id+'.webp'
-const gallery=d=>[portrait(d),...(d.id===1?['rosie.webp','squeeze.webp','front.webp','back.webp','box.webp']:['art/'+d.id+'-set.webp','art/'+d.id+'-squeeze.webp','cards/'+d.id+'-front.webp','cards/'+d.id+'-back.webp','art/'+d.id+'-box.webp'])]
+const staged=(d,view)=>'display/'+d.id+'-'+view+'.webp'
+const gallery=d=>[portrait(d),d.id===1?'rosie.webp':staged(d,'set'),d.id===1?'squeeze.webp':'art/'+d.id+'-squeeze.webp',...['front','back','box'].map(view=>staged(d,view))]
+const printImage=(d,i)=>{
+ const side=['front','back','box'][i-3]
+ return (d.id===1?'':(i===5?'art/':'cards/')+d.id+'-')+side+'.webp'
+}
 const labels=['In hand','Full set','Squeeze','Card front','Card back','Box back']
 const galleryCaption=()=>['Digital mockup. Size, colors and finish may change.','Concept art. One squishy shown in and out of the box.','Press and hold, then release. The real material is still to be chosen.',current.magic+' • Collectible '+number(current.id),current.name+' + '+catalog[current.buddy-1].name+' • '+current.combo,'Concept packaging. The final artwork and safety labels may change.'][tab]
 const press=$('squeeze')
@@ -51,7 +56,7 @@ function view(i){
  press.hidden=true
  $('photo').hidden=false
  $('photo').alt=tab===0?'Digital mockup of '+d.name+' resting in a hand':d.name+' • '+labels[tab]
- $('photo').src=src[i];$('photo').classList.toggle('tall',i>2)
+ $('photo').src=src[i]
  document.querySelector('figcaption').textContent=galleryCaption()
  all('#gallery button').forEach((b,j)=>b.setAttribute('aria-pressed',j===i))
  if(tab===2){
@@ -81,10 +86,10 @@ function show(d,jump=false,remember=false){
  $('inbox').textContent='Each set would include one '+d.name+' squishy and the '+d.magic+' card.'
  $('paper').href=d.id===1?'rosie-card.pdf':'cards/'+d.id+'.pdf'
  $('paper').download=d.name+' - printable card and box art.pdf'
- const src=gallery(d)
+ const src=labels.map((_,i)=>'display/thumb/'+d.id+'-'+i+'.webp')
  $('gallery').innerHTML=labels.map((name,i)=>'<button type="button"><img alt="" src="'+src[i]+'">'+name+'</button>').join('')
  all('#gallery button').forEach((b,i)=>b.onclick=()=>view(i))
- view(d.id===1?1:0);buttons()
+ view(jump?1:tab);buttons()
  if(jump){
   $('title').tabIndex=-1;$('title').focus({preventScroll:true})
   $('preview').scrollIntoView({behavior:quiet.matches?'instant':'smooth'})
@@ -94,6 +99,14 @@ $('prev').onclick=()=>show(catalog[(current.id+42)%44],false,true)
 $('next').onclick=()=>show(catalog[current.id%44],false,true)
 $('enlarge').onclick=()=>{
  $('full').src=gallery(current)[tab];$('full').alt=current.name+' • '+labels[tab]
+ $('flat').hidden=tab<3
+ const readLabel=tab===5?'Read box':'Read card';$('flat').textContent=readLabel
+ $('flat').onclick=()=>{
+  const flat=$('full').getAttribute('src')===gallery(current)[tab]
+  $('full').src=flat?printImage(current,tab):gallery(current)[tab]
+  $('full').alt=current.name+' • '+labels[tab]+(flat?' • print artwork':'')
+  $('flat').textContent=flat?'Show mockup':readLabel
+ }
  lightbox.showModal()
 }
 $('dismiss').onclick=()=>lightbox.close()

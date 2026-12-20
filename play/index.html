@@ -3,6 +3,12 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
+<link rel="manifest" href="../app.webmanifest">
+<link rel="apple-touch-icon" sizes="180x180" href="../apple-touch-icon.png">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="Squishy Castle">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
 <meta name="theme-color" content="#8addeb">
 <title>Play Squishy Castle • Verdant Isles</title>
 <meta name="description" content="Choose your squishies and defend the smiling castle. Play free at SquishyCastle.com.">
@@ -290,6 +296,23 @@ body.vertical:not(.portrait) #game.battle #dock{bottom:22rem}
  #hud{top:max(21rem,7px)}
  #banner{min-height:34px}
 }
+/* Color the overscroll and the iPhone status area even before the art decodes. */
+html{background:#5bb7e6}
+html:fullscreen{width:100%;height:100%;background:#5bb7e6}
+body::before{content:"";position:fixed;inset:0 0 auto;pointer-events:none;height:env(safe-area-inset-top,0px);background:linear-gradient(#215889aa,#286dae22);z-index:1}
+html.ios-app body::before{background:linear-gradient(#214871d9,#236da985)}
+#panel.pause .pauseExtras{display:flex;flex-wrap:wrap;gap:8px;align-items:center;justify-content:center;margin-top:clamp(8px,18rem,16px)}
+#panel.pause .pauseExtras .grownups{margin-top:0}
+#panel.pause [data-do=fullscreen]{min-height:40px;padding:9rem 22rem;border-radius:4em;background:#e1f4ff;color:#344e86;font:clamp(14px,28rem,23px) Fredoka,sans-serif}
+#panel.pause [data-do=fullscreen]::before{content:'';height:1em;width:1em;margin-right:.34em;background:linear-gradient(currentColor,currentColor) top left/40% 2px,linear-gradient(currentColor,currentColor) top left/2px 40%,linear-gradient(currentColor,currentColor) top right/40% 2px,linear-gradient(currentColor,currentColor) top right/2px 40%,linear-gradient(currentColor,currentColor) bottom right/40% 2px,linear-gradient(currentColor,currentColor) bottom right/2px 40%,linear-gradient(currentColor,currentColor) bottom left/40% 2px,linear-gradient(currentColor,currentColor) bottom left/2px 40%;background-repeat:no-repeat}
+@media(max-height:420px){#panel.pause [data-do=fullscreen]{min-height:34px}#panel.pause .pauseExtras{margin-top:7px}}
+@media(max-height:330px){#panel.pause .story{margin-block:11rem 2rem}#panel.pause .wideLine{font-size:max(10px,29rem)}#panel.pause .actionRow button{margin-top:14rem}#panel.pause{padding-block:16rem}}
+@media(orientation:portrait){
+ html.ios-app{--ios-top:max(20px,env(safe-area-inset-top,0px))}
+ html.ios-app #game{top:var(--ios-top);height:calc(100% - var(--ios-top) - env(safe-area-inset-bottom,0px))}
+ html.ios-app body::before{height:var(--ios-top)}
+}
+
 </style>
 <!-- Copyright (c) 2011 Juan Montoreano (juan@remolacha.biz), with Reserved Font Names "Lilita One"
 
@@ -609,5 +632,5 @@ OTHER DEALINGS IN THE FONT SOFTWARE.
   <p class="loadMessage" role="status" hidden></p>
  </div>
 </dialog>
-<script src="../game.js?v=1ff3dd7b5191"></script>
+<script src="../game.js?v=c0e2ca813e78"></script>
 </body></html>

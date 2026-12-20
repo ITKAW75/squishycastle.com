@@ -1,0 +1,37 @@
+{
+  "id": "/play/",
+  "name": "Squishy Castle",
+  "short_name": "Squishy Castle",
+  "description": "Collect 32 squishies and defend a smiling castle in a free tower defense game for kids.",
+  "lang": "en",
+  "start_url": "./play/",
+  "scope": "./",
+  "display": "fullscreen",
+  "background_color": "#8addeb",
+  "theme_color": "#8addeb",
+  "categories": [
+    "games",
+    "kids",
+    "entertainment"
+  ],
+  "icons": [
+    {
+      "src": "./icon-192.png",
+      "type": "image/png",
+      "sizes": "192x192",
+      "purpose": "any"
+    },
+    {
+      "src": "./icon-512.png",
+      "type": "image/png",
+      "sizes": "512x512",
+      "purpose": "any"
+    },
+    {
+      "src": "./icon-safe.png",
+      "type": "image/png",
+      "sizes": "512x512",
+      "purpose": "maskable"
+    }
+  ]
+}

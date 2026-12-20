@@ -482,8 +482,69 @@ function makeFoe(id,x,number){
 }
 function queueX(i){return stage?1390+((i*53)%152):[1350,1478,1606][i]}
 function initialCount(){return stage?Math.max(3,stage+1):3}
+// A Home Screen app already owns its viewport. In a regular mobile tab,
+// the first Play tap can opt into fullscreen. Never force re-entry on exit.
+const screenMode=(()=>{
+ const root=document.documentElement
+ const home=matchMedia('(display-mode: standalone)')
+ const immersive=matchMedia('(display-mode: fullscreen)')
+ const installed=()=>navigator.standalone===true||home.matches||immersive.matches
+ const current=()=>document.fullscreenElement||document.webkitFullscreenElement
+ const begin=root.requestFullscreen||root.webkitRequestFullscreen
+ const end=document.exitFullscreen||document.webkitExitFullscreen
+ const supported=()=>!!(begin&&end&&(document.fullscreenEnabled??document.webkitFullscreenEnabled??true))
+ let used=false,pending=false,previous=false
+ function sync(){
+  const full=!!current()
+  const button=panel.querySelector('[data-do="fullscreen"]')
+  if(button){
+   button.hidden=!full&&(installed()||!supported())
+   button.textContent=full?'Exit full screen':'Full screen'
+   button.disabled=pending
+  }
+  root.classList.toggle('ios-app',navigator.standalone===true)
+  if(previous&&!full)interrupt()
+  previous=full
+  scheduleFit()
+ }
+ function interrupt(){
+  drag=null;hover=-1;frameAt=0
+  if(!modal&&ready&&g.phase==='play')showModal('pause')
+ }
+ async function toggle(manual=true){
+  if(pending)return
+  used=true
+  const leave=!!current()
+  if(!leave&&(installed()||!supported()))return
+  pending=true
+  try{
+   if(leave)await end.call(document)
+   else if(root.requestFullscreen)await begin.call(root,{navigationUI:'hide'})
+   else await begin.call(root)
+  }catch{
+   // Fullscreen can be refused by a browser or an embedding page.
+   if(manual)$('live').textContent='Full screen is unavailable in this browser. You can keep playing.'
+  }finally{pending=false;sync()}
+ }
+ function start(){
+  if(used)return
+  used=true
+  if(!current()&&!installed()&&(matchMedia('(pointer: coarse)').matches||navigator.maxTouchPoints>0))toggle(false)
+ }
+ function init(){
+  for(const name of ['fullscreenchange','webkitfullscreenchange'])document.addEventListener(name,sync)
+  for(const m of [home,immersive])m.addEventListener?.('change',sync)
+  window.addEventListener('pagehide',interrupt)
+  window.addEventListener('blur',()=>{if(!pending)interrupt()})
+  sync()
+ }
+ return {init,start,toggle,sync}
+})()
+
+
 function launch(){
  if(g.phase!=='ready'||modal)return
+ screenMode.start()
  g.phase='play';Reel.reset();g.armed=false;g.help=false;notice=null
  const [pattern,hp,gap]=waves[g.wave]
  for(let i=0;i<initialCount();i++)enemies.push(makeFoe(foeAt(pattern[i]),queueX(i)-(stage===1&&i===0?180:0),i))
@@ -1713,7 +1774,13 @@ function showModal(name,page=Math.floor(g.pick/16)){
   body='<div class="prizeRow">'+icon('star').replace('<svg','<svg class="star"')+thumb(3)+icon('star').replace('<svg','<svg class="star"')+'</div>'+
   '<h2>All 5 levels clear!</h2><p class="mid">You collected all 32 squishies.</p>'+green('Play again')
  }
+ if(name==='pause'){
+  const at=body.indexOf('<button type="button" class="grownups"')
+  const main=at<0?body:body.slice(0,at)
+  body=main+'<div class="pauseExtras">'+(at<0?'':body.slice(at))+'<button type="button" hidden data-do="fullscreen">Full screen</button></div>'
+ }
  panel.innerHTML='<h1 id="heading">'+title+'</h1>'+body
+ if(name==='pause')screenMode.sync()
  if(name==='book'){
   const id=g.unlocked.find(i=>Math.floor(i/16)===page)
   if(id!=null)bookDetail(Math.floor(g.pick/16)===page?g.pick:id)
@@ -1787,6 +1854,7 @@ function setupStorePreview(){
  })
 }
 function inputEvents(){
+ screenMode.init()
  setupStorePreview()
  window.addEventListener('pointerdown',()=>SFX.unlock(),{capture:true})
  game.addEventListener('pointerdown',pointerDown)
@@ -1831,6 +1899,7 @@ function inputEvents(){
    case 'playroom':openPlayroom();break
    case 'page':showModal('book',1-leafPage);SFX.tap();break
    case 'close':case 'next':closeCurrent();break
+   case 'fullscreen':screenMode.toggle();break
    case 'retry':hideModal();prepare();SFX.tap();break
    case 'choose':{const id=Number($('detail').dataset.id);hideModal();choose(id);break}
   }

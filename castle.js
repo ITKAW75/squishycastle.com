@@ -59,6 +59,22 @@
   }
   window.addEventListener('pageshow', updatePlayLinks)
 
+  const copyGuide = $('#copy-guide')
+  const copyResult = $('#copy-result')
+  copyGuide?.removeAttribute('hidden')
+  copyGuide?.addEventListener('click', async () => {
+    const gameUrl = $('.game-address').href
+    try {
+      await navigator.clipboard.writeText(gameUrl)
+      copyResult.textContent = 'Link copied. Paste it into Safari.'
+    } catch {
+      // Some in-app browsers block the clipboard. Keep a selectable address.
+      copyResult.textContent = gameUrl
+      const selection = window.getSelection()
+      selection?.selectAllChildren(copyResult)
+    }
+  })
+
   // Each sheet contains four rows of four character portraits in game order.
   const names = ['Rosie','Frost','Ember','Goldie','Glimmer','Sprout','Bubbles','Zippy',
     'Luna','Berry','Sunny','Prism','Pearl','Minty','Twinkle','Puff',
