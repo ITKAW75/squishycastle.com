@@ -1,0 +1,56 @@
+@font-face{font-family:Lilita;src:url(../lilita.woff2);font-display:swap}
+@font-face{font-family:Fredoka;font-weight:600;src:url(../fredoka.woff2);font-display:swap}
+*{box-sizing:border-box}
+body{margin:0;color:#482768;font:600 18px/1.42 Fredoka,system-ui,sans-serif;min-height:100vh;background:radial-gradient(ellipse 55% 30% at 10% 1%,#dcfbff9c,transparent),linear-gradient(#86ddff,#daf9ff 49%,#fff7e6 82%);overflow-wrap:anywhere}
+body:before{display:block;content:"";position:absolute;inset:0 0 auto;height:min(65vh,660px);pointer-events:none;background:radial-gradient(ellipse at 38% 15%,#ffffffad,transparent 49%),radial-gradient(circle closest-side at 50% 9%,#fff7ba88,transparent);z-index:-1}
+.icons{position:absolute}svg{width:1.2em;height:1.2em}
+header,main,.answers,footer{width:min(92%,1180px);margin:auto}
+header{display:grid;grid-template-columns:1fr 1.5fr 1fr;align-items:center;padding:17px 0 26px}
+h1,h2,.button,summary,header a{font-family:Lilita,"Trebuchet MS",sans-serif;font-weight:400;line-height:1.04;margin:0}
+a{color:#592980;text-underline-offset:4px;touch-action:manipulation}
+a:focus-visible,summary:focus-visible,video:focus-visible{outline:4px solid #bc1874;outline-offset:5px}
+header a{justify-self:start;display:flex;align-items:center;gap:.3em;border-radius:999px;font-size:19px;padding:.65em 1em;background:#fff;border:2px solid white;box-shadow:inset 0 -4px #ffe9bd,0 4px #df9753;text-decoration:none}
+.online{justify-self:end}
+header .wordmark{justify-self:center;background:none;box-shadow:none;border:0;padding:0}
+.wordmark img{width:clamp(156px,17vw,218px);height:auto;display:block;transform:rotate(-3deg)}
+main{display:grid;grid-template-columns:1.35fr 1fr;gap:clamp(24px,4vw,56px);align-items:center}
+.film{text-align:center;min-width:0}
+.frame{overflow:hidden;border:7px solid #fff;border-radius:32px;box-shadow:0 7px 0 #86bfe3,0 16px 30px #3f649d35;background:#271844}
+video{display:block;width:100%;aspect-ratio:16/9;object-fit:contain}
+h1{font-size:clamp(36px,4.05vw,60px);letter-spacing:-.01em;margin-top:30px;color:#502475}
+em{color:#cb236d;font-style:normal}
+.film p{max-width:29em;margin:10px auto 0;font-size:clamp(17px,1.48vw,23px)}
+.card{background:#fffaf1;border-radius:38px;padding:clamp(22px,2.65vw,38px);border:5px solid white;box-shadow:inset 0 -7px #ffe3b7,0 6px #eab580,0 17px 30px #6136821c}
+.top{display:flex;gap:16px;align-items:center}
+.top img{width:clamp(60px,6vw,80px);height:auto;border:3px solid white;border-radius:24%;box-shadow:0 3px 8px #49327635}
+.top small{color:#b12763}
+h2{font-size:clamp(30px,3.15vw,46px)}
+.notice{font:600 16px/1.42 system-ui,sans-serif;margin:18px 0 22px;color:#533f57}
+.notice b{color:#92215c;font-weight:750}
+.button{border-radius:23px;display:flex;align-items:center;justify-content:space-between;gap:6px;padding:.49em .8em .55em;font-size:clamp(24px,2.25vw,30px);border:3px solid white;text-decoration:none;color:white;box-shadow:inset 0 -4px #39167424,0 5px var(--edge),0 9px 12px #261a7d21;background:linear-gradient(#fff2,transparent 60%),var(--base);margin:18px auto 0}
+.button small{display:block;font:600 clamp(13px,1.06vw,16px)/1.45 Fredoka,system-ui,sans-serif;margin-top:3px}
+.button svg{width:1.12em}
+.windows{--base:#7137b4;--edge:#471d83}
+.linux{--base:#006d78;--edge:#014653}
+.browser{font-size:clamp(15px,1.26vw,18px);display:block;text-align:center;margin:26px 0 4px}
+.answers{padding-top:clamp(56px,6vw,84px);max-width:870px}
+.answers h2{text-align:center;margin:0 0 22px}
+details{background:#fff;border-radius:20px;box-shadow:0 3px 0 #e1cedb;margin-top:10px;padding:0 23px}
+details[open]{padding-bottom:15px}
+details p,code{font:500 16px/1.5 system-ui,sans-serif;margin:0 0 10px}
+code{display:block;background:#ece6fa;padding:12px;border-radius:12px;font-family:monospace}
+summary{font-size:clamp(20px,2vw,25px);padding:18px 0;cursor:pointer;line-height:1.22}
+footer{text-align:center;padding:40px 0;color:#715484}
+@media(hover:hover){.button:hover,header a:hover{filter:brightness(1.08);transform:translateY(-2px)}}
+@media(max-width:850px){
+ main{max-width:590px;display:block}.card{margin:25px auto 0}.film p{font-size:17px}
+ header{padding:13px 0 21px}header a{font-size:15px;padding:.58em .68em}
+ .wordmark img{width:min(34vw,178px)}
+ .notice{font-size:15px}.button{max-width:440px}
+}
+@media(max-width:460px){
+ .frame{border-width:4px;border-radius:19px}.film p{font-size:16px}
+ h1{font-size:8vw;margin-top:22px}.card{padding:17px 17px 24px;border-radius:27px}
+ .notice{margin:16px 0;font-size:14px}.button{padding:.48em .68em}.button small{font-size:12.5px}
+ header a{font-size:clamp(12px,3.5vw,16px);white-space:nowrap}.answers{padding-top:46px}
+}

@@ -59,6 +59,12 @@
   <link rel="preload" href="./lilita.woff2" as="font" type="font/woff2" crossorigin>
   <link rel="preload" href="./fredoka.woff2" as="font" type="font/woff2" crossorigin>
   <link rel="stylesheet" href="./castle.css?v=f2633d143e4d">
+  <style>
+    .mast .desktop-download{display:none}
+    @media (min-width:1000px) and (min-aspect-ratio:11/10){
+      .mast .desktop-download{display:inline-flex;margin-right:1vw;background:linear-gradient(#fff,#e2ffed);color:#196849;box-shadow:0 3px #37a379,0 6px 12px #33688633}
+    }
+  </style>
   <script src="./castle.js?v=36ba74f72f32" defer></script>
 </head>
 <body>
@@ -95,6 +101,7 @@
       <div class="mast">
         <span class="brand"><svg aria-hidden="true"><use href="#isles"/></svg>Verdant Isles</span>
         <a class="help save-link" href="#parents"><svg aria-hidden="true"><use href="#add-screen"/></svg>Add to Home Screen</a>
+        <a class="help desktop-download" href="./download/" aria-label="Download for Windows or Linux"><svg aria-hidden="true"><use href="#download"/></svg>Download</a>
         <a class="enter-room" href="./playroom/"><img alt="" src="./favicon.webp" width="42" height="42">Playroom</a>
         <a class="help guide-link" href="#how" aria-label="How to play"><svg aria-hidden="true"><use href="#book"/></svg><span>How to play</span></a>
         <button type="button" hidden class="help music" id="music-toggle" aria-pressed="false" aria-label="Home screen music" title="Play music">
@@ -223,6 +230,7 @@
     <h2>Take the squishies home</h2>
     <p>Print a poster or match the buddy cards with a grown-up.</p>
     <div class="downloads">
+      <a href="./download/"><svg aria-hidden="true"><use href="#download"/></svg>Windows &amp; Linux</a>
       <a href="./characters/"><svg aria-hidden="true"><use href="#book"/></svg>Meet all 44 characters</a>
       <a href="./buddy-cards.pdf" download="Squishy Castle - Checklist and buddy cards.pdf"><svg aria-hidden="true"><use href="#download"/></svg>Checklist &amp; cards <small>PDF</small></a>
       <a href="./poster.pdf" download="Squishy Castle - Poster.pdf"><svg aria-hidden="true"><use href="#download"/></svg>Castle poster <small>PDF</small></a>

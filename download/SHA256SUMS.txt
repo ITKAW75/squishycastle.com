@@ -1,0 +1,2 @@
+2d25b8eead79dec09993a290f53f8ebdc005675c6586564cb37efa2ae1f3507e  SquishyCastle-Setup-x64.exe
+125a0648915e9db9a2a93a7e8117c9d49975fb7bdad28e6912ebc442d32c0629  SquishyCastle-x86_64.flatpak

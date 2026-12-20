@@ -1,0 +1,52 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Download Squishy Castle for Windows and Linux</title>
+<meta name="theme-color" content="#99e5ff">
+<meta name="description" content="Take Rosie and her friends offline. Download the free Squishy Castle game and Playroom for Windows and Linux.">
+<link rel="icon" href="../favicon.webp">
+<link rel="canonical" href="https://squishycastle.com/download/">
+<meta property="og:title" content="Squishy Castle • Play offline">
+<meta property="og:description" content="Bring all five lands and the Playroom to your computer.">
+<meta property="og:image" content="https://squishycastle.com/thumbnail.jpg">
+<meta property="og:url" content="https://squishycastle.com/download/">
+<link rel="preload" href="../lilita.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="preload" href="../fredoka.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="stylesheet" href="download.css">
+<script src="download.js" defer></script>
+</head>
+<body>
+<svg class="icons" aria-hidden="true" width="0" height="0">
+<symbol id="down" viewBox="0 0 32 32"><path d="M16 3V21M8 13 16 21 24 13M4 22V27H28V22" fill="none" stroke="currentColor" stroke-width="3.4" stroke-linecap="round" stroke-linejoin="round"/></symbol>
+<symbol id="back" viewBox="0 0 28 28"><path d="M24 14H5m9 9-9-9 9-9" fill="none" stroke="currentColor" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"/></symbol>
+</svg>
+<header>
+ <a href="../"><svg aria-hidden="true"><use href="#back"/></svg>Home</a>
+ <a class="wordmark" href="../"><img src="../logo.webp" width="1140" height="585" alt="Squishy Castle"></a>
+ <a href="../play/" class="online">Play online</a>
+</header>
+<main>
+ <section class="film">
+   <div class="frame"><video controls playsinline muted loop preload="metadata" poster="../offline/poster.webp" aria-label="Rosie and her friends arrive at the castle. Music only." src="welcome.webm"></video></div>
+   <h1>Take your team <em>offline!</em></h1>
+   <p>All five lands, 32 squishies and the Playroom. The game works without Wi-Fi, with no shop or signup.</p>
+ </section>
+ <section class="card" aria-labelledby="download">
+   <div class="top"><img src="../icon-192.png" alt="Rosie" width="76" height="76"><div><small>For grown-ups</small><h2 id="download">Get the game</h2></div></div>
+   <p class="notice"><b>These downloads are unsigned.</b> Your computer may show an unknown publisher or security warning. If you’re unsure, choose the browser edition below.</p>
+   <a class="button windows" download href="SquishyCastle-Setup-x64.exe"><span>Windows <small>10 or 11 · x64 · EXE · 20.9 MB</small></span><svg aria-hidden="true"><use href="#down"/></svg></a>
+   <a class="button linux" download href="SquishyCastle-x86_64.flatpak"><span>Linux <small>x86-64 · Flatpak · 13.1 MB</small></span><svg aria-hidden="true"><use href="#down"/></svg></a>
+   <a class="browser" href="../offline/">Open the offline browser edition <span aria-hidden="true">→</span></a>
+ </section>
+</main>
+<section class="answers" aria-label="Installation help">
+ <h2>First time installing?</h2>
+ <details><summary>Windows computers and tablets</summary><p>Ask a grown-up to run the installer. It uses Microsoft Edge WebView2 and .NET Framework 4.8. On most recent Windows computers these are already installed. Choose a desktop shortcut if you like. Starting the game when you sign in is optional and off by default. Press F11 for full screen or to leave it.</p><p>The game is installed only for your Windows account. If a security setting blocks installation, use the browser edition. Leave your security settings in place.</p></details>
+ <details><summary>Linux computers</summary><p>Open the downloaded file with a Flatpak-compatible software manager. This is a direct bundle from Verdant Isles. It needs Flatpak and the GNOME 50 runtime, which may require an additional download on first install. Your software manager controls the installation window. You can keep the movie playing here while it finishes.</p><p>If you use a terminal, run this from your download folder on a computer with Flatpak and Flathub configured.</p><code>flatpak install --user --bundle ./SquishyCastle-x86_64.flatpak</code><p>Start Squishy Castle from your app menu. F11 toggles full screen.</p></details>
+ <details><summary>Install from the browser</summary><p>Open the <a href="../offline/">offline browser edition</a> in Chrome or Edge while connected. Choose Grown-ups and wait until you see “Ready for offline play.” Use Install game if shown, or the browser’s install menu. Keep site data on this device to keep the game and your progress.</p></details>
+ <details><summary>Saved games, updates and file checks</summary><p>The computer editions save separately from the website. Keep using the same app and profile. Progress stays on that device. Your saved game resumes at the start of the current wave. To update a direct installation, return here and install the new version.</p><p><a href="SHA256SUMS.txt">SHA-256 file checks</a> help identify an incomplete or changed download. The files have no publisher signature.</p></details>
+</section>
+<footer>Squishy Castle &nbsp; ★ &nbsp; Verdant Isles Studio</footer>
+</body></html>
