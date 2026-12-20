@@ -78,6 +78,8 @@ class SquishyPlayroom extends HTMLElement {
     const button=$('.squish')
     const model=makeModel($('.model'))
     const sounds=makeSounds()
+    // An older cached game page may still supply the previous audio interface.
+    const music=typeof SFX!=='undefined'&&SFX.playroom?SFX:null
     const magic=makeMagic($('.magic'),button,reduced)
     let muted,sessionCleared=0,cleared=0,selected=toys[0],mine=false,active=false,ready=false,version=0
     let q=0,v=0,tilt=0,x=0,y=0,bounce=0,vy=0,press=null,release=0,drip=0,frame=0,previous=0
@@ -130,9 +132,10 @@ class SquishyPlayroom extends HTMLElement {
       $('.sound').innerHTML=icon(muted?'off':'on')
       $('.sound').setAttribute('aria-label',muted?'Turn sound on':'Mute')
       sounds.quiet(muted)
+      music?.playroom(true,muted)
     }
     function unlockSound(){
-      if(!muted&&!document.hidden){sounds.init();sounds.quiet(false)}
+      if(!muted&&!document.hidden){music?.unlock();sounds.init();sounds.quiet(false)}
     }
     $('.sound').onclick=()=>{
       speaker(!muted)
@@ -279,12 +282,17 @@ class SquishyPlayroom extends HTMLElement {
       inGame.addEventListener('close',()=>{active=false;stop()})
     }else{
       this.open()
+      // A direct visit has no earlier game gesture to start Web Audio.
+      const startMusic=()=>{if(!muted&&!document.hidden)music?.unlock()}
+      window.addEventListener('pointerdown',startMusic,{capture:true})
+      window.addEventListener('keydown',startMusic,{capture:true})
       window.addEventListener('pageshow',()=>{updateCollection();refreshSize()})
       window.addEventListener('storage',updateCollection)
     }
     window.addEventListener('blur',()=>{if(press!==null)finish(press)})
     document.addEventListener('visibilitychange',()=>{
       if(!active)return
+      if(!inGame)music?.pause(document.hidden)
       if(document.hidden)stop()
       else{updateCollection();refreshSize();start()}
     })
