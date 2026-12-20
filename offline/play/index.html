@@ -1,0 +1,631 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta name="robots" content="noindex,nofollow">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; font-src 'self'; media-src 'self' blob: data:; frame-src 'none'; object-src 'none'; base-uri 'none'; form-action 'none'">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
+<link rel="manifest" href="../app.webmanifest">
+<link rel="apple-touch-icon" sizes="180x180" href="../apple-touch-icon.png">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="Squishy Castle">
+<meta name="theme-color" content="#35cbfa">
+<title>Play Squishy Castle • Verdant Isles</title>
+
+
+
+
+
+
+
+
+
+
+
+
+<link rel="icon" type="image/webp" href="../favicon.webp">
+<style>@font-face{font-family:Lilita;src:url(../lilita.woff2)}
+@font-face{font-family:Fredoka;src:url(../fredoka.woff2);font-weight:600}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+[hidden]{display:none!important}
+:root{font-size:1px;--plum:#573875;--rim:#ecaa58}
+body{margin:0;overflow:hidden;background:linear-gradient(#81d8ff,#cef5fa 33%,#b0e480 63%,#89c671);font:600 27rem Fredoka,sans-serif;color:var(--plum);touch-action:none;user-select:none;-webkit-user-select:none;-webkit-touch-callout:none}
+main{position:fixed;inset:0;overflow:hidden;isolation:isolate}
+#field{position:absolute;left:0;width:100%;top:0;height:100%}
+#land,#tallLand,#scene,#spots{position:absolute;inset:0;width:100%;height:100%;display:block}
+#spots{pointer-events:none}
+#spots button{pointer-events:auto;position:absolute;width:9.5%;height:15.6%;transform:translate(-50%,-65%);border-radius:50%}
+#spots button:focus-visible{outline:6rem dashed white}
+#scene{display:block;touch-action:none}
+button{position:relative;font:inherit;display:flex;align-items:center;justify-content:center;cursor:pointer;appearance:none;background:none;color:inherit;margin:0;padding:0;border:none;touch-action:none;transition:transform .15s,filter .15s}
+button:focus-visible{outline:6rem solid #8044de;outline-offset:5rem}
+button svg,button canvas{pointer-events:none}
+button svg{display:block;width:100%;height:100%;overflow:visible}
+button:not(.spot):active{transform:scale(.935)!important}
+@media(hover:hover){button:hover:not(.spot){transform:translateY(-4rem);filter:brightness(1.04)}}
+#hud{position:absolute;top:21rem;left:2%;right:2%;display:flex;justify-content:space-between;align-items:flex-start;pointer-events:none}
+#hud button,#dock button,#tray{pointer-events:auto}
+.custard{background:linear-gradient(#fffefa 5%,#fff4d6 100%);border:4rem solid #fffeee;box-shadow:inset 0 -4rem 0 #ffe9b0,0 0 0 3rem #e6a969,0 6rem 0 3rem #ce854f,0 13rem 12rem #76451f40}
+#hearts{border-radius:54rem;padding:10rem 13rem 13rem;display:flex;align-items:center;gap:1rem}
+#hearts svg{width:37rem;height:36rem;filter:drop-shadow(0 2rem 0 #e7b176)}
+#hearts .gone{filter:grayscale(1);opacity:.27}
+#banner{position:absolute;left:50%;transform:translate(-50%,0);top:-9rem;width:340rem;height:108rem;filter:drop-shadow(0 5rem 2rem #43255c38)}
+#wave{position:absolute;left:0;right:0;top:13rem;text-align:center;font:42rem/54rem Lilita,sans-serif;color:#fffdf4;paint-order:stroke fill;-webkit-text-stroke:4.5rem #74349c;text-shadow:0 4rem 0 #74349c}
+#wave small{font-size:.8em;color:#fff0ca}
+#meter{position:absolute;bottom:19rem;left:66rem;right:66rem;background:#9153ca;border:3rem solid #793da4;border-radius:20rem;height:16rem;overflow:hidden}
+#meter div{background:linear-gradient(#fff294,#ffbd25);width:0;height:100%;border-radius:15rem;transition:width .3s linear}
+#options{display:flex;gap:23rem;padding-right:3rem}
+.round{width:75rem;height:75rem;border-radius:50%;color:#9454ce}
+.round svg{width:62%;height:62%;filter:drop-shadow(0 3rem 0 #66379e);margin-bottom:4rem}
+@media(pointer:coarse){.round:before{content:"";position:absolute;inset:-5px;border-radius:50%}}
+#dock{position:absolute;bottom:32rem;left:0;right:0;display:flex;align-items:center;justify-content:center;gap:50rem;pointer-events:none}
+#tray{border-radius:46rem;padding:12rem 14rem 15rem;display:grid;grid-template-columns:repeat(6,130rem);gap:9rem;align-items:center}
+.pick{height:127rem;flex-direction:column;border-radius:33rem;background:linear-gradient(var(--shade) 20%,#fff8eb 125%);box-shadow:inset 0 3rem 6rem #91552532,inset 0 -3rem 0 #fffc,0 2rem 0 white;border:2rem solid #cc946547}
+.pick canvas{width:101rem;height:97rem;position:absolute;bottom:26rem;filter:drop-shadow(0 4rem 2rem #6d345838);transition:transform .2s}
+.pick span{font:27rem/1 Lilita,sans-serif;position:absolute;bottom:5rem;color:#624064;letter-spacing:.1rem}
+.pick.chosen{border-color:#ffb315;background:linear-gradient(#fff486,#fff1ae);box-shadow:0 0 0 4rem #ffb118, inset 0 0 0 4rem #fff8be,0 4rem 6rem #a67121a8}
+.pick.chosen canvas{transform:translateY(-9rem) scale(1.11)}
+.pick.armed:before{content:"";position:absolute;width:0;height:0;border:19rem solid transparent;border-top:23rem solid #ffeb5e;top:-46rem;filter:drop-shadow(0 2rem 1rem #a8622d) drop-shadow(0 -2rem #fff);animation:bob 1.3s ease-in-out infinite}
+#library{width:161rem;height:159rem;filter:drop-shadow(0 6rem 2rem #72472945)}
+#library svg{position:absolute;width:148rem;height:148rem;top:-9rem;filter:drop-shadow(3rem 0 #fffae5) drop-shadow(-3rem 0 #fffbe6) drop-shadow(0 -3rem #fffbe6) drop-shadow(0 3rem #fffbe6)}
+#count{position:absolute;bottom:0;padding:4rem 20rem 7rem;font:30rem/1 Lilita,sans-serif;border-radius:26rem;background:linear-gradient(white,#fff0bc);box-shadow:0 3rem #733c8d;border:3rem solid #7940a6}
+.go{font:55rem/1 Lilita,sans-serif;height:112rem;border-radius:65rem;padding:0 40rem 6rem;gap:15rem;letter-spacing:.3rem;color:#fffdf3;white-space:nowrap;paint-order:stroke fill}
+.go svg{width:44rem;height:49rem;filter:drop-shadow(0 4rem 0 #368e44)}
+.green{background:linear-gradient(#b7f95a,#6ad732 60%,#5ec32d);border:6rem solid #ffffdc;box-shadow:inset 0 5rem 0 #e6ff8c,inset 0 -6rem 0 #40ae38,0 0 0 3rem #4d9c33,0 7rem 0 4rem #32813d,0 16rem 14rem #644b2550;-webkit-text-stroke:4rem #348e3d;text-shadow:0 5rem 0 #348e3d}
+.go:before{content:"";position:absolute;border-radius:80rem;top:8rem;left:24rem;width:40%;height:8rem;background:linear-gradient(90deg,#fff9,transparent)}
+#go{width:218rem}
+@keyframes bob{0%,100%{transform:translateY(3rem)}50%{transform:translateY(-4rem)}}
+#overlay{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;background:#29215d66;backdrop-filter:blur(5rem);z-index:10}
+#panel{border-radius:60rem;position:relative;display:flex;align-items:center;flex-direction:column;max-width:94vw;padding:40rem 58rem;min-width:660rem;animation:pop .32s ease-out}
+@keyframes pop{0%{transform:scale(.88);opacity:.4}65%{transform:scale(1.02)}}
+h1,h2,p{margin:0;text-align:center}
+h1{font:63rem/1.08 Lilita,sans-serif;color:#9652ce;letter-spacing:.2rem;text-shadow:0 4rem 0 #eed1fd}
+h2{font:42rem/1.1 Lilita;color:#703a93}
+#panel p{font-size:30rem;line-height:1.28}
+#panel .go{height:97rem;font-size:46rem;margin:26rem auto 4rem;min-width:275rem}
+#panel .round{position:absolute;right:-21rem;top:-19rem;z-index:2}
+#panel .round svg{width:48%;height:48%}
+#panel .mid{margin-top:13rem}
+#panel .prizeRow{display:flex;justify-content:center;align-items:flex-end;margin:18rem 0;gap:35rem}
+.prizeRow canvas{width:223rem;height:222rem;filter:drop-shadow(0 7rem 3rem #95553d33);animation:bob 2s infinite}
+.prizeRow h2{margin-top:5rem}
+.gift{width:270rem;height:273rem;position:relative}
+.gift:before{content:"";position:absolute;left:5rem;right:5rem;bottom:43rem;height:58rem;border-radius:50%;background:#b06549;box-shadow:0 0 0 4rem #ffda8d,0 0 0 8rem #c67847}
+.gift svg{position:absolute;bottom:4rem;left:0;width:270rem;height:97rem;filter:drop-shadow(0 5rem 1rem #a3674644)}
+.gift canvas{position:absolute;left:24rem;top:0;animation:unbox .6s cubic-bezier(.1,.39,.23,1.3) both,bob 2s .62s ease-in-out infinite;transform-origin:50% 85%}
+.gift:after{content:"";position:absolute;top:20rem;right:18rem;width:47rem;height:55rem;clip-path:polygon(50% 0,63% 38%,100% 50%,63% 62%,50% 100%,37% 62%,0 50%,37% 38%);background:#ffce27;animation:bob 1.45s infinite}
+@keyframes unbox{0%{transform:scale(.4,.12) translateY(55rem)}52%{transform:scale(.9,1.09) translateY(-6rem)}90%{transform:scale(1.04,.96)}100%{transform:scale(1)}}
+.prizeRow .star{width:114rem;height:114rem;transform:rotate(-15deg)}
+.prizeRow .star:last-child{transform:rotate(15deg)}
+.story{display:flex;align-items:center;gap:20rem;margin:28rem 0 8rem}
+.story svg,.story canvas{width:110rem;height:110rem}
+.story b{font:64rem Lilita;color:#be7af1}
+.story .target{background:#8dcc43;border-radius:50%;width:90rem;height:68rem;line-height:56rem;color:white;text-align:center;border:5rem dashed #fff}
+.actionRow{display:flex;gap:18rem;align-items:center}
+.actionRow button.soft{color:#783da2;font:33rem Lilita;padding:16rem 25rem;border-radius:50rem;background:#edd9ff;margin-top:32rem}
+#panel.book{width:1100rem;padding:32rem 40rem}
+.book h1{font-size:55rem}
+.gridBody{display:flex;gap:36rem;margin-top:24rem;align-items:center}
+.grid{display:grid;grid-template-columns:repeat(4,135rem);gap:11rem}
+.tile{height:134rem;background:linear-gradient(150deg,#fff8,var(--shade));box-shadow:inset 0 3rem 4rem #98502a27;border-radius:25rem;border:3rem solid #f4ce87;flex-direction:column;gap:2rem;font:25rem Lilita}
+.tile canvas{width:96rem;height:94rem}
+.tile.look{border-color:#a258da;box-shadow:0 0 0 4rem #c990ff}
+.tile.locked{opacity:.71;background:#ebdddf;border-color:#e8cbbb}
+.tile.locked canvas{filter:brightness(0) opacity(.15)}
+.tile.locked svg{position:absolute;top:32rem;width:45rem;height:45rem;color:#856f8d}
+#detail{display:flex;flex-direction:column;align-items:center;width:371rem}
+#detail>canvas{width:212rem;height:206rem;filter:drop-shadow(0 7rem 5rem #89446938)}
+#detail h2{margin:8rem 0}
+#panel #detail p{font-size:26rem}
+#detail .pairNote{margin:17rem 0 3rem;border-radius:30rem;width:100%;background:#f6e4ff;padding:10rem 5rem 16rem;text-align:center}
+.pairNote div{display:flex;align-items:center;justify-content:center;gap:5rem;font:30rem Lilita;color:#8a48ae}
+.pairNote canvas{height:64rem;width:68rem}
+#detail .pairNote p{line-height:1.1}
+#panel #detail .go{height:80rem;font-size:38rem;margin-top:18rem;min-width:235rem}
+#panel .wideLine{max-width:645rem}
+.srOnly{position:absolute;width:1px;height:1px;clip-path:inset(100%);overflow:hidden}
+@media(prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
+#tallLand,body.vertical #land{display:none}
+body.vertical #tallLand{display:block}
+body.vertical #spots button{width:16%;height:9%}
+body.vertical #dock{gap:20rem;bottom:31rem}
+body.vertical #hud{top:13rem}
+body.vertical #options{gap:16rem}
+body.vertical #banner{top:-5rem}
+body.vertical #hearts{margin-top:4rem}
+body.portrait #tray{grid-template-columns:repeat(3,170rem);gap:12rem;padding:14rem}
+body.portrait .pick{height:149rem}
+body.portrait .pick canvas{width:119rem;height:115rem;bottom:31rem}
+body.portrait .pick span{font-size:35rem}
+body.portrait #dock{gap:23rem}
+body.portrait .pick.armed:before{display:none}
+body.portrait .pick.chosen canvas{transform:translateY(-4rem) scale(1.05)}
+body.portrait .round{width:94rem;height:94rem}
+body.portrait #go{font-size:54rem;padding:0 16rem 5rem;gap:10rem}
+body.portrait #panel .go{height:120rem;font-size:52rem}
+body.portrait #panel .round{right:-15rem}
+body.portrait #panel .actionRow{gap:10rem}
+body.portrait #panel .actionRow .soft{font-size:38rem}
+body:not(.vertical) #hearts{padding:10rem 10rem 13rem}
+body:not(.vertical) #hearts svg{width:35rem;height:35rem}
+body:not(.vertical) #hud{left:1.6%}
+body:not(.vertical) #banner{left:50.2%}
+body.portrait #hud{left:3%;right:3%}
+body.portrait #panel.book{width:894rem}
+body.portrait .gridBody{flex-direction:column;gap:19rem}
+body.portrait .grid{grid-template-columns:repeat(4,181rem)}
+body.portrait .tile{height:161rem;font-size:32rem}
+body.portrait .tile canvas{width:122rem;height:116rem}
+body.portrait #detail{width:750rem;display:grid;grid-template-columns:170rem 1fr;justify-items:center;column-gap:10rem}
+body.portrait #detail>canvas{width:164rem;height:167rem;grid-row:1/4}
+body.portrait #detail .go{grid-row:4;grid-column:1/3}
+body.portrait #detail .pairNote{margin:4rem 0}
+body.portrait #panel p,body.portrait #panel #detail p{font-size:33rem}
+
+#garden,#glade,#routes{position:absolute;inset:0;display:none;width:100%;height:100%}
+#field:not([data-level="1"]) #land,#field:not([data-level="1"]) #tallLand{display:none}
+#field:not([data-level="1"]) #garden,#routes:not([hidden]){display:block}
+body.vertical #field:not([data-level="1"]) #garden{display:none}
+body.vertical #field:not([data-level="1"]) #glade{display:block}
+#field:is([data-level="3"],[data-level="5"]) #garden{transform:scaleX(-1)}
+#field[data-level="3"] :is(#garden,#glade){filter:hue-rotate(13deg) saturate(1.1)}
+#field[data-level="4"] :is(#garden,#glade){filter:sepia(.24) saturate(1.35) hue-rotate(-16deg)}
+#field[data-level="5"] :is(#garden,#glade){filter:brightness(.83) hue-rotate(35deg) saturate(1.06)}
+#banner{cursor:pointer;pointer-events:auto}
+#banner:focus-visible{outline:5rem solid white;border-radius:32rem}
+#levelName{position:absolute;left:50%;transform:translateX(-50%);top:67rem;font:25rem/1 Lilita,sans-serif;color:white;padding:5rem 21rem 7rem;background:linear-gradient(#9151d7,#773ab8);border-radius:0 0 25rem 25rem;white-space:nowrap}
+#banner.playing #levelName{top:85rem}
+.levelList{display:grid;gap:14rem;margin:26rem 0 6rem}
+.levelRow{width:610rem;justify-content:space-between;padding:10rem 32rem 10rem 14rem;height:109rem;background:#fff2cc;box-shadow:inset 0 -6rem #f8ce80;border:3rem solid #e8b757;border-radius:36rem;gap:20rem;font:37rem Lilita;color:#803ea4}
+.levelRow span{text-align:left;flex:1}
+.levelRow svg{width:59rem;height:59rem}
+.levelRow canvas{width:88rem;height:85rem}
+.levelRow.now{background:#e2fca7;border-color:#8ccd50;box-shadow:inset 0 -6rem #a8d556}
+.levelRow:disabled{background:#ede5ed;border-color:#ded0d9;box-shadow:inset 0 -6rem #d9cad9;color:#94819e;cursor:default}
+.levelRow:disabled canvas{filter:grayscale(1);opacity:.5}
+.paging{display:flex;align-items:center;justify-content:center;gap:26rem;margin-top:9rem;font:30rem Lilita}
+.paging button{font:49rem/.82 Lilita;color:white;background:#ab6adc;width:85rem;height:51rem;padding-bottom:9rem;border-radius:29rem;box-shadow:0 5rem #8245b9}
+body.portrait #panel.book{padding-bottom:23rem}
+body.portrait .paging button{height:71rem;width:111rem;font-size:72rem}
+body.portrait .paging{gap:36rem;font-size:38rem;margin-top:18rem}
+body.portrait .levelRow{width:753rem;height:145rem;font-size:47rem}
+body.portrait .levelRow canvas{width:113rem;height:112rem}
+#detail>canvas{max-width:98%}
+#field:not([data-level="1"]) #spots button{width:8%;height:13%}
+body.vertical #field:not([data-level="1"]) #spots button{width:14%;height:8%}
+@media(max-aspect-ratio: 7/10){#panel .round{width:108rem;height:108rem}}
+
+#game.battle #dock{gap:38rem;align-items:flex-end;bottom:26rem}
+.battle :is(#tray,#library){margin-bottom:11rem}
+#reel{font-size:1rem;width:466em;height:254em;flex:none;border-radius:50em;transform:none!important;filter:none;--turn:100%;isolation:isolate}
+#reel:disabled{opacity:1;cursor:default}
+#reel *{pointer-events:none}
+.machine{position:absolute;inset:0;display:flex;align-items:center;justify-content:space-between;padding:22em 29em 22em 25em;border-radius:inherit;background:linear-gradient(#ffd539 0%,#ffab45 22%,#ff8d66 70%,#ffb128);box-shadow:inset 0 3em 0 #fff4a4,inset 0 -4em 0 #ff8e28,0 0 0 5em #fffbe1,0 1em 0 8em #e38337,0 10em 0 7em #bf663e,0 19em 11em 2em #7935394d;transform-origin:60% 90%;animation:cabinetIn .43s ease-out}
+@keyframes cabinetIn{0%{transform:scale(.55,.4);opacity:.2}65%{transform:scale(1.025,1.04)}100%{transform:scale(1)}}
+.machine::before{content:"";position:absolute;inset:20em;border-radius:33em;background:radial-gradient(circle at 85% 33%,#ffefa4,#ffdb46 50%,#ffca4d);box-shadow:0 -3em 0 #d5684899,0 2em 0 #ffdf83}
+.lights{position:absolute;inset:0;z-index:1}
+.lights i{position:absolute;width:12em;height:12em;transform:translate(-50%,-50%);background:radial-gradient(circle at 38% 32%,white 31%,#fffbb6 70%,#ffcd37);border-radius:50%;box-shadow:0 0 0 1.7em #dc752d,0 2em 0 2.2em #e98527,0 0 10em 4em #fffab6}
+.glass{display:block;position:relative;width:252em;height:204em;border-radius:28em;overflow:hidden;box-shadow:0 0 0 4em #af5480,0 3em 0 6em #ffe5a1;background:#fff5da}
+.glass canvas{display:block;width:100%;height:100%}
+.glass::after{content:"";position:absolute;inset:0;box-shadow:inset 0 6em 8em #833d7045,inset 0 -3em 4em #ac3e7c2b;border-radius:inherit}
+.launch{position:relative;width:142em;height:142em;border-radius:80em;display:grid;place-items:center;background:conic-gradient(#fffde3 var(--turn),#bc5680 0);box-shadow:0 0 0 4em #ea8421,0 6em 0 4em #cd6a2b,0 11em 9em 3em #af363541;transition:transform .18s ease-out}
+.spinFace{position:absolute;inset:8em;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:3em;border-radius:inherit;color:white;background:linear-gradient(170deg,#ffaad1,#ff538b 48%,#f93478 70%,#ff7091);box-shadow:inset 0 5em 0 #ffbedb,inset 0 -7em 0 #d6246a,0 0 0 2em #cc3e65;transition:transform .15s}
+.spinFace::before{content:"";position:absolute;top:10em;left:25%;width:25%;height:6em;border-radius:90%;background:#fff9;transform:rotate(-18deg)}
+#reel .swirl{width:59em;height:53em;filter:drop-shadow(0 4em #b62963)}
+.spinText{font:43em/.94 Lilita,sans-serif;text-shadow:0 .08em #b52360;paint-order:stroke fill;-webkit-text-stroke:.055em #c12b64}
+.resultBadge{display:none;width:85em;height:85em;filter:drop-shadow(0 3em #b43e4b)}
+.resultBadge[data-icon=heart] svg{filter:drop-shadow(2em 0 white) drop-shadow(-2em 0 white) drop-shadow(0 2em white) drop-shadow(0 -2em white)}
+#reel[data-state=rolling] .spinFace{background:linear-gradient(#eaa3ff,#ad5df3 56%,#9753d9);box-shadow:inset 0 5em #ffd8ff,inset 0 -6em #8740c5,0 0 0 1.5em #8435ac}
+#reel[data-state=rolling] .spinText{font-size:64em;text-shadow:0 .06em #68279e;-webkit-text-stroke:.05em #7631b5}
+#reel[data-state=rolling] .swirl{display:none}
+#reel:is([data-state=won],[data-state=done]) .resultBadge{display:block;animation:starHop .7s ease-in-out}
+#reel:is([data-state=won],[data-state=done]) :is(.swirl,.spinText){display:none}
+#reel[data-state=won] .machine{background:linear-gradient(#ffee75,#ffac37);box-shadow:inset 0 -4em 0 #f5a12a,0 0 0 5em white,0 1em 0 8em #ffcf31,0 10em 0 7em #dd843c,0 0 39em 13em #fff191c9}
+#reel[data-state=idle] .launch{animation:beckon 2.8s ease-in-out infinite}
+@media(hover:hover){#reel:enabled:hover .spinFace{transform:scale(1.045);filter:brightness(1.06)}}
+#reel:enabled:active .spinFace{transform:scale(.93)}
+.twink{position:absolute;width:32em;height:43em;opacity:0;background:#fffef1;filter:drop-shadow(0 0 6em #ffe64c);clip-path:polygon(50% 0,62% 38%,100% 50%,62% 62%,50% 100%,38% 62%,0 50%,38% 38%)}
+.t1{left:1%;top:4%}.t2{right:1%;top:66%}.t3{left:52%;top:-6%}.t4{left:69%;bottom:3%}
+#reel[data-state=won] .twink{animation:glint .87s ease-out both}
+#reel[data-state=won] .t2,#reel[data-state=won] .t3{animation-delay:.18s}
+#reel[data-state=idle] .t4,#reel[data-state=idle] .t2{opacity:1;top:12%;left:auto;right:8%;width:20em;height:27em}
+#reel[data-state=idle] .t4{top:75%;right:32%;width:17em;height:22em}
+#reel.frozen *{animation-play-state:paused!important}
+@keyframes glint{0%{transform:translateY(16em) scale(.25);opacity:0}35%{transform:translateY(-6em) scale(1.35);opacity:1}100%{transform:translateY(-43em) scale(.7);opacity:0}}
+@keyframes starHop{0%{transform:scale(.65) rotate(-15deg)}45%{transform:scale(1.12) rotate(8deg)}100%{transform:scale(1)}}
+@keyframes beckon{0%,62%,100%{transform:scale(1)}80%{transform:scale(1.045)}}
+body.vertical #game.battle #dock{gap:22rem}
+body.vertical #reel{font-size:.88rem}
+body.vertical .battle #tray{grid-template-columns:repeat(6,111rem)}
+body.vertical .battle #library{width:134rem}
+body.vertical .battle #library svg{width:126rem;top:-4rem}
+body.vertical .battle #count{white-space:nowrap;padding-inline:13rem}
+body.portrait #game.battle #dock{gap:17rem;align-items:center;bottom:32rem}
+body.portrait .battle :is(#library,#tray){margin-bottom:0}
+body.portrait .battle #tray{grid-template-columns:repeat(3,151rem)}
+body.portrait #reel{font-size:1rem;width:342em;height:386em}
+body.portrait .machine{flex-direction:column;padding:26em 0 30em}
+body.portrait .machine::before{inset:24em}
+body.portrait .lights i{width:15em;height:15em}
+body.portrait .glass{width:286em;height:238em}
+body.portrait .launch{width:266em;height:80em}
+body.portrait .spinFace{inset:6em;flex-direction:row;gap:16em}
+body.portrait .spinFace::before{transform:none;left:10%;top:4em;width:30%;height:4em}
+body.portrait #reel .swirl{width:47em;height:42em}
+body.portrait #reel .spinText{font-size:51em;padding-bottom:.06em}
+body.portrait .resultBadge{height:63em;width:63em}
+body.portrait #reel[data-state=idle] .twink{opacity:0}
+#panel.pause .home{left:-15rem;right:auto;display:grid;place-items:center}
+#panel.pause .home:focus-visible{outline:6rem solid #8044de;outline-offset:5rem}
+#panel.pause .home svg{width:55%;height:55%}
+#panel.pause .grownups{margin-top:18rem;min-height:40px;padding:9rem 22rem;gap:.42em;font:clamp(14px,28rem,23px) Fredoka;border-radius:4em;background:#f1e9fa;color:#634180}
+#panel.pause .grownups svg{width:1.1em;height:1.1em}
+#parentHelp{padding:0;border:0;margin:auto;background:transparent;overflow:visible;touch-action:auto;color:var(--plum);max-width:100%;max-height:100%}
+#parentHelp::backdrop{background:#39254abf}
+#parentHelp .handoff{font-size:16px;padding:clamp(20px,4vmin,34px);width:min(410px,90vw);font:17px/1.38 Fredoka;border-radius:28px;background:#fffaf0;box-shadow:inset 0 -5px #ffdfb8;text-align:center;max-height:92dvh;overflow:auto}
+#parentHelp h2{font:32px Lilita;margin:0;color:#62318a}
+#parentHelp p{margin:14px 0 18px}
+#parentHelp button{padding:12px 20px;border-radius:28px;background:#eee2ff;min-height:46px;width:100%;margin-top:8px;color:#60277e;touch-action:manipulation}
+#parentHelp button:first-of-type{background:#643391;color:white}
+#parentHelp button:focus-visible{outline:3px solid #a46dd2;outline-offset:2px}
+@media(max-height:420px){#panel.pause{padding-block:23rem}#panel.pause .grownups{margin-top:8rem;min-height:34px}#parentHelp .handoff{padding:14px 24px}#parentHelp h2{font-size:26px}#parentHelp p{margin:8px 0}}
+#toyRoom{position:fixed;inset:0;box-sizing:border-box;border:0;margin:0;width:100%;height:100%;max-width:none;max-height:none;padding:0;background:#9beaff;overflow:hidden}
+#toyRoom::backdrop{background:#8adef5}
+#panel.book .toRoom{position:absolute;left:28rem;top:27rem;background:linear-gradient(#fff5fd,#ffd8f1);padding:6rem 18rem 8rem 9rem;color:#96235d;border:3rem solid #ffabd8;border-radius:60rem;box-shadow:0 5rem 0 #d875af;font:31rem Lilita;gap:6rem}
+#panel.book .toRoom img{width:44rem;height:44rem}
+#panel.book .toRoom::after{content:"";position:absolute;inset:-6px -2px}
+body.portrait #panel.book .toRoom{left:15rem;font-size:33rem}
+body.portrait #panel.book h1{font-size:48rem;margin-left:64rem}
+/* Keep the HUD and controls out of the camera, browser and home-gesture areas. */
+/* The sky, paths and ground continue under the system areas. */
+:root{--north:env(safe-area-inset-top,0px);--south:env(safe-area-inset-bottom,0px);--west:env(safe-area-inset-left,0px);--east:env(safe-area-inset-right,0px)}
+html,body{height:100%;overflow:hidden;overscroll-behavior:none}
+html,html:fullscreen{background:#35cbfa}
+#screen{position:fixed;inset:0;background:#35cbfa;isolation:isolate}
+#fringe,#tint{position:absolute;top:0;left:0;width:100%;height:calc(100% + 96px);pointer-events:none}
+#game{position:absolute;inset:var(--north) var(--east) var(--south) var(--west);overflow:visible}
+#field{overflow:visible}
+#field>img{visibility:hidden;pointer-events:none}
+#overlay{inset:calc(-1 * var(--north)) calc(-1 * var(--east)) calc(-1 * var(--south)) calc(-1 * var(--west));padding:var(--north) var(--east) var(--south) var(--west)}
+@media(orientation:portrait){
+ /* Older Home Screen installs can still draw a glass edge below the clock. */
+ html.ios-app{--north:calc(env(safe-area-inset-top,0px) + clamp(10px,env(safe-area-inset-top,0px) * .72,42px))}
+}
+body:not(.vertical) #reel{font-size:var(--wide-reel,1rem)}
+body:not(.vertical) #game.battle #dock{bottom:16rem}
+body.vertical:not(.portrait) #game.battle #dock{bottom:22rem}
+@media(pointer:coarse){
+ #panel .actionRow .soft,#panel #detail .go,.paging button,#panel.book .toRoom{min-height:30px}
+ .paging button{min-width:36px}
+ #options .round,#panel .round{min-width:32px;min-height:32px}
+ #options{gap:max(23rem,10px)}
+ #hud{top:max(21rem,7px)}
+ #banner{min-height:34px}
+}
+#panel.pause .pauseExtras{display:flex;flex-wrap:wrap;gap:8px;align-items:center;justify-content:center;margin-top:clamp(8px,18rem,16px)}
+#panel.pause .pauseExtras .grownups{margin-top:0}
+#panel.pause [data-do=fullscreen]{min-height:40px;padding:9rem 22rem;border-radius:4em;background:#e1f4ff;color:#344e86;font:clamp(14px,28rem,23px) Fredoka,sans-serif}
+#panel.pause [data-do=fullscreen]::before{content:'';height:1em;width:1em;margin-right:.34em;background:linear-gradient(currentColor,currentColor) top left/40% 2px,linear-gradient(currentColor,currentColor) top left/2px 40%,linear-gradient(currentColor,currentColor) top right/40% 2px,linear-gradient(currentColor,currentColor) top right/2px 40%,linear-gradient(currentColor,currentColor) bottom right/40% 2px,linear-gradient(currentColor,currentColor) bottom right/2px 40%,linear-gradient(currentColor,currentColor) bottom left/40% 2px,linear-gradient(currentColor,currentColor) bottom left/2px 40%;background-repeat:no-repeat}
+@media(max-height:420px){#panel.pause [data-do=fullscreen]{min-height:34px}#panel.pause .pauseExtras{margin-top:7px}}
+@media(max-height:330px){#panel.pause .story{margin-block:11rem 2rem}#panel.pause .wideLine{font-size:max(10px,29rem)}#panel.pause .actionRow button{margin-top:14rem}#panel.pause{padding-block:16rem}}
+
+
+</style>
+<!-- Copyright (c) 2011 Juan Montoreano (juan@remolacha.biz), with Reserved Font Names "Lilita One"
+
+This Font Software is licensed under the SIL Open Font License, Version 1.1.
+This license is copied below, and is also available with a FAQ at:
+http://scripts.sil.org/OFL
+
+
+- -- -- -- -- -- -- -- -- -- -- -- -- -- -- -- -- -- -- -- -- -- -- -- -- -- -- -- -- --
+SIL OPEN FONT LICENSE Version 1.1 - 26 February 2007
+- -- -- -- -- -- -- -- -- -- -- -- -- -- -- -- -- -- -- -- -- -- -- -- -- -- -- -- -- --
+
+PREAMBLE
+The goals of the Open Font License (OFL) are to stimulate worldwide
+development of collaborative font projects, to support the font creation
+efforts of academic and linguistic communities, and to provide a free and
+open framework in which fonts may be shared and improved in partnership
+with others.
+
+The OFL allows the licensed fonts to be used, studied, modified and
+redistributed freely as long as they are not sold by themselves. The
+fonts, including any derivative works, can be bundled, embedded,
+redistributed and/or sold with any software provided that any reserved
+names are not used by derivative works. The fonts and derivatives,
+however, cannot be released under any other type of license. The
+requirement for fonts to remain under this license does not apply
+to any document created using the fonts or their derivatives.
+
+DEFINITIONS
+"Font Software" refers to the set of files released by the Copyright
+Holder(s) under this license and clearly marked as such. This may
+include source files, build scripts and documentation.
+
+"Reserved Font Name" refers to any names specified as such after the
+copyright statement(s).
+
+"Original Version" refers to the collection of Font Software components as
+distributed by the Copyright Holder(s).
+
+"Modified Version" refers to any derivative made by adding to, deleting,
+or substituting - - in part or in whole - - any of the components of the
+Original Version, by changing formats or by porting the Font Software to a
+new environment.
+
+"Author" refers to any designer, engineer, programmer, technical
+writer or other person who contributed to the Font Software.
+
+PERMISSION & CONDITIONS
+Permission is hereby granted, free of charge, to any person obtaining
+a copy of the Font Software, to use, study, copy, merge, embed, modify,
+redistribute, and sell modified and unmodified copies of the Font
+Software, subject to the following conditions:
+
+1) Neither the Font Software nor any of its individual components,
+in Original or Modified Versions, may be sold by itself.
+
+2) Original or Modified Versions of the Font Software may be bundled,
+redistributed and/or sold with any software, provided that each copy
+contains the above copyright notice and this license. These can be
+included either as stand-alone text files, human-readable headers or
+in the appropriate machine-readable metadata fields within text or
+binary files as long as those fields can be easily viewed by the user.
+
+3) No Modified Version of the Font Software may use the Reserved Font
+Name(s) unless explicit written permission is granted by the corresponding
+Copyright Holder. This restriction only applies to the primary font name as
+presented to the users.
+
+4) The name(s) of the Copyright Holder(s) or the Author(s) of the Font
+Software shall not be used to promote, endorse or advertise any
+Modified Version, except to acknowledge the contribution(s) of the
+Copyright Holder(s) and the Author(s) or with their explicit written
+permission.
+
+5) The Font Software, modified or unmodified, in part or in whole,
+must be distributed entirely under this license, and must not be
+distributed under any other license. The requirement for fonts to
+remain under this license does not apply to any document created
+using the Font Software.
+
+TERMINATION
+This license becomes null and void if any of the above conditions are
+not met.
+
+DISCLAIMER
+THE FONT SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND,
+EXPRESS OR IMPLIED, INCLUDING BUT NOT LIMITED TO ANY WARRANTIES OF
+MERCHANTABILITY, FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT
+OF COPYRIGHT, PATENT, TRADEMARK, OR OTHER RIGHT. IN NO EVENT SHALL THE
+COPYRIGHT HOLDER BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER LIABILITY,
+INCLUDING ANY GENERAL, SPECIAL, INDIRECT, INCIDENTAL, OR CONSEQUENTIAL
+DAMAGES, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING
+FROM, OUT OF THE USE OR INABILITY TO USE THE FONT SOFTWARE OR FROM
+OTHER DEALINGS IN THE FONT SOFTWARE.
+ -->
+<!-- Copyright 2016 The Fredoka Project Authors (https://github.com/hafontia/Fredoka-One)
+
+This Font Software is licensed under the SIL Open Font License, Version 1.1.
+This license is copied below, and is also available with a FAQ at:
+http://scripts.sil.org/OFL
+
+
+- -- -- -- -- -- -- -- -- -- -- -- -- -- -- -- -- -- -- -- -- -- -- -- -- -- -- -- -- --
+SIL OPEN FONT LICENSE Version 1.1 - 26 February 2007
+- -- -- -- -- -- -- -- -- -- -- -- -- -- -- -- -- -- -- -- -- -- -- -- -- -- -- -- -- --
+
+PREAMBLE
+The goals of the Open Font License (OFL) are to stimulate worldwide
+development of collaborative font projects, to support the font creation
+efforts of academic and linguistic communities, and to provide a free and
+open framework in which fonts may be shared and improved in partnership
+with others.
+
+The OFL allows the licensed fonts to be used, studied, modified and
+redistributed freely as long as they are not sold by themselves. The
+fonts, including any derivative works, can be bundled, embedded,
+redistributed and/or sold with any software provided that any reserved
+names are not used by derivative works. The fonts and derivatives,
+however, cannot be released under any other type of license. The
+requirement for fonts to remain under this license does not apply
+to any document created using the fonts or their derivatives.
+
+DEFINITIONS
+"Font Software" refers to the set of files released by the Copyright
+Holder(s) under this license and clearly marked as such. This may
+include source files, build scripts and documentation.
+
+"Reserved Font Name" refers to any names specified as such after the
+copyright statement(s).
+
+"Original Version" refers to the collection of Font Software components as
+distributed by the Copyright Holder(s).
+
+"Modified Version" refers to any derivative made by adding to, deleting,
+or substituting - - in part or in whole - - any of the components of the
+Original Version, by changing formats or by porting the Font Software to a
+new environment.
+
+"Author" refers to any designer, engineer, programmer, technical
+writer or other person who contributed to the Font Software.
+
+PERMISSION & CONDITIONS
+Permission is hereby granted, free of charge, to any person obtaining
+a copy of the Font Software, to use, study, copy, merge, embed, modify,
+redistribute, and sell modified and unmodified copies of the Font
+Software, subject to the following conditions:
+
+1) Neither the Font Software nor any of its individual components,
+in Original or Modified Versions, may be sold by itself.
+
+2) Original or Modified Versions of the Font Software may be bundled,
+redistributed and/or sold with any software, provided that each copy
+contains the above copyright notice and this license. These can be
+included either as stand-alone text files, human-readable headers or
+in the appropriate machine-readable metadata fields within text or
+binary files as long as those fields can be easily viewed by the user.
+
+3) No Modified Version of the Font Software may use the Reserved Font
+Name(s) unless explicit written permission is granted by the corresponding
+Copyright Holder. This restriction only applies to the primary font name as
+presented to the users.
+
+4) The name(s) of the Copyright Holder(s) or the Author(s) of the Font
+Software shall not be used to promote, endorse or advertise any
+Modified Version, except to acknowledge the contribution(s) of the
+Copyright Holder(s) and the Author(s) or with their explicit written
+permission.
+
+5) The Font Software, modified or unmodified, in part or in whole,
+must be distributed entirely under this license, and must not be
+distributed under any other license. The requirement for fonts to
+remain under this license does not apply to any document created
+using the Font Software.
+
+TERMINATION
+This license becomes null and void if any of the above conditions are
+not met.
+
+DISCLAIMER
+THE FONT SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND,
+EXPRESS OR IMPLIED, INCLUDING BUT NOT LIMITED TO ANY WARRANTIES OF
+MERCHANTABILITY, FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT
+OF COPYRIGHT, PATENT, TRADEMARK, OR OTHER RIGHT. IN NO EVENT SHALL THE
+COPYRIGHT HOLDER BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER LIABILITY,
+INCLUDING ANY GENERAL, SPECIAL, INDIRECT, INCIDENTAL, OR CONSEQUENTIAL
+DAMAGES, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING
+FROM, OUT OF THE USE OR INABILITY TO USE THE FONT SOFTWARE OR FROM
+OTHER DEALINGS IN THE FONT SOFTWARE.
+ -->
+</head>
+<body>
+<svg width="0" height="0" aria-hidden="true" style="position:absolute">
+ <defs>
+  <linearGradient id="gum" x1="0" y1="0" x2="0" y2="1"><stop stop-color="#ffadbb"/><stop offset=".44" stop-color="#ff597f"/><stop offset=".9" stop-color="#f82d69"/><stop offset="1" stop-color="#ff7d82"/></linearGradient>
+  <linearGradient id="shine" x1="0" y1="0" x2="0" y2="1"><stop stop-color="#fffba2"/><stop offset=".55" stop-color="#ffdb3c"/><stop offset="1" stop-color="#ffad13"/></linearGradient>
+  <linearGradient id="plum" x1="0" y1="0" x2="0" y2="1"><stop stop-color="#c394ff"/><stop offset=".5" stop-color="#9a65e9"/><stop offset="1" stop-color="#7644c0"/></linearGradient>
+  <linearGradient id="band" x1="0" y1="0" x2="0" y2="1"><stop stop-color="#ca92ff"/><stop offset=".36" stop-color="#ad72f2"/><stop offset=".86" stop-color="#9654db"/><stop offset="1" stop-color="#aa71ef"/></linearGradient>
+  <symbol id="heart" viewBox="0 0 50 48">
+   <path d="M25 45C20 44 3 32 2 18C1 3 17-2 25 9C34-2 49 3 48 18C47 32 30 44 25 45Z" fill="url(#gum)" stroke="#d43a60" stroke-width="2.4"/>
+   <path d="M8 18q0-8 9-8" stroke="#ffefed" stroke-width="4.7" stroke-linecap="round" fill="none"/>
+   <path d="M28 40q10-6 14-14" stroke="#ff99a2" stroke-width="2.6" stroke-linecap="round" fill="none"/>
+  </symbol>
+  <symbol id="star" viewBox="0 0 60 60">
+   <path d="M25 7Q30-2 35 7L41 18L53 20Q63 22 55 31L47 40L49 51Q50 60 41 56L30 51L19 56Q10 60 11 51L13 40L5 31Q-3 22 7 20L19 18Z" fill="url(#shine)" stroke="#ef941a" stroke-width="2.6" stroke-linejoin="round"/>
+   <path d="M9 25L21 23M25 19L30 10" fill="none" stroke="#fffbd5" stroke-width="4" stroke-linecap="round"/>
+  </symbol>
+  <symbol id="snowflake" viewBox="0 0 64 64">
+   <circle cx="32" cy="32" r="29" fill="#62dcff" stroke="#c8f7ff" stroke-width="3"/>
+   <g stroke="#fff" stroke-width="4" stroke-linecap="round" stroke-linejoin="round" fill="none">
+    <path id="icearm" d="M32 8V56M25 13L32 19L39 13M25 51L32 45L39 51"/>
+    <use href="#icearm" transform="rotate(60 32 32)"/><use href="#icearm" transform="rotate(-60 32 32)"/>
+   </g>
+  </symbol>
+  <symbol id="rainbow" viewBox="0 0 64 64">
+   <g fill="none" stroke-width="6" stroke-linecap="round">
+    <path d="M5 42a27 27 0 0 1 54 0" stroke="#ff9b53"/>
+    <path d="M10 42a22 22 0 0 1 44 0" stroke="#ffea5d"/>
+    <path d="M15 42a17 17 0 0 1 34 0" stroke="#96f77a"/>
+    <path d="M20 42a12 12 0 0 1 24 0" stroke="#55cafa"/>
+   </g>
+   <path id="puffCloud" d="M6 52a6 6 0 1 1 0-12a8 8 0 0 1 15 1a5.5 5.5 0 1 1 0 11Z" fill="white"/>
+   <use href="#puffCloud" x="37"/>
+  </symbol>
+  <symbol id="bolt" viewBox="0 0 64 64">
+   <path d="M37 5L13 35H30L23 59L53 25H36L43 5Z" fill="url(#shine)" stroke="#fff6b7" stroke-width="4" stroke-linejoin="round"/>
+  </symbol>
+  <symbol id="play" viewBox="0 0 48 52"><path fill="currentColor" d="M6 9Q6 0 14 4L43 21Q50 26 43 31L14 48Q6 52 6 43Z"/></symbol>
+  <symbol id="pause" viewBox="0 0 48 48"><rect x="7" y="5" width="13" height="38" rx="5" fill="currentColor"/><rect x="28" y="5" width="13" height="38" rx="5" fill="currentColor"/></symbol>
+  <symbol id="speaker" viewBox="0 0 52 48">
+   <path d="M5 15H13L23 6Q28 2 28 8V40Q28 46 23 42L13 33H5Q1 33 1 29V19Q1 15 5 15" fill="currentColor"/>
+   <path d="M35 16Q42 24 35 32M41 8Q56 24 41 40" fill="none" stroke="currentColor" stroke-width="5" stroke-linecap="round"/>
+  </symbol>
+  <symbol id="silent" viewBox="0 0 52 48">
+   <path d="M5 15H13L23 6Q28 2 28 8V40Q28 46 23 42L13 33H5Q1 33 1 29V19Q1 15 5 15" fill="currentColor"/>
+   <path d="M35 17L48 31M48 17L35 31" stroke="currentColor" stroke-width="5" stroke-linecap="round"/>
+  </symbol>
+  <symbol id="close" viewBox="0 0 48 48"><path d="M10 10L38 38M38 10L10 38" stroke="currentColor" stroke-width="10" stroke-linecap="round"/></symbol>
+  <symbol id="lock" viewBox="0 0 48 48"><rect x="8" y="19" rx="6" width="32" height="25" fill="currentColor"/><rect x="14" y="6" rx="10" width="20" height="25" fill="none" stroke="currentColor" stroke-width="6"/><path d="M24 29v6" stroke="white" stroke-linecap="round" stroke-width="5"/></symbol>
+  <linearGradient id="bamboo">
+   <stop stop-color="#d78240"/><stop offset=".18" stop-color="#ffd182"/><stop offset=".34" stop-color="#ffe6a3"/><stop offset=".57" stop-color="#ffc869"/><stop offset=".88" stop-color="#eda457"/><stop offset="1" stop-color="#ce6a39"/>
+  </linearGradient>
+  <symbol id="basket" viewBox="0 0 272 100">
+   <path d="M7 12 Q136 55 265 12 L259 68 Q257 96 136 96 Q15 96 13 68Z" fill="url(#bamboo)" stroke="#be673b" stroke-width="5"/>
+   <path d="M11 55 C39 88 231 88 261 55M53 38L55 72M221 36L219 72" fill="none" stroke="#da8947" stroke-width="4" stroke-linecap="round"/>
+   <path d="M6 12 Q136 55 266 12 L264 32Q136 77 8 32Z" fill="url(#bamboo)" stroke="#c87642" stroke-width="4" stroke-linejoin="round"/>
+   <path d="M14 21Q135 61 257 20" fill="none" stroke="#ffebb1" stroke-width="6" stroke-linecap="round"/>
+   <use href="#heart" x="111" y="34" width="50" height="48"/>
+  </symbol>
+  <symbol id="book" viewBox="0 0 120 121">
+   <g transform="rotate(-11 60 60)" stroke-linejoin="round">
+    <rect x="15" y="16" width="90" height="97" rx="12" fill="#9f60d5" stroke="#633394" stroke-width="5"/>
+    <rect x="16" y="13" width="85" height="93" rx="10" stroke="#8346bd" stroke-width="4" fill="#fff9d6"/>
+    <path d="M29 100H97" stroke="#f4c177" stroke-width="3" stroke-linecap="round"/>
+    <path d="M76 94V119L85 113L93 119V94" fill="#ff629b" stroke="#d34780" stroke-width="3"/>
+    <rect x="15" y="6" width="90" height="89" rx="12" fill="url(#plum)" stroke="#6a3aaf" stroke-width="5"/>
+    <rect x="31" y="13" width="67" height="75" rx="9" fill="none" stroke="#e0adff" stroke-width="2.8"/>
+    <path d="M27 9V91" stroke="#8144c0" stroke-width="6"/>
+    <path d="M20 18V70" stroke="#d09aff" stroke-width="4" stroke-linecap="round"/>
+    <use href="#star" x="36" y="20" width="57" height="57"/>
+    <g fill="#692d48"><ellipse cx="56" cy="49" rx="2.8" ry="3.9"/><ellipse cx="73" cy="49" rx="2.8" ry="3.9"/></g>
+    <path d="M62 52q3 4 6 0" fill="none" stroke="#692d48" stroke-width="2.2" stroke-linecap="round"/>
+    <path d="M93 18Q95 29 105 30Q95 32 93 43Q91 32 81 30Q91 29 93 18" fill="#fff"/>
+   </g>
+  </symbol>
+ </defs>
+</svg>
+<div id="screen">
+<canvas id="fringe" aria-hidden="true"></canvas><div id="tint" aria-hidden="true"></div>
+<main id="game" aria-label="Squishy Castle">
+ <div id="field">
+   <img id="land" src="./land-wide.webp" alt="" draggable="false">
+   <img id="tallLand" src="./tall-wide.webp" alt="" draggable="false">
+   <img id="garden" src="./garden-wide.webp" alt="" draggable="false">
+   <img id="glade" src="./glade-wide.webp" alt="" draggable="false">
+   <canvas id="routes" hidden></canvas>
+   <canvas id="scene" width="1672" height="941" aria-label="Defend the smiling castle. Put squishies on the plus signs."></canvas>
+   <div id="spots"></div>
+ </div>
+ <div id="hud">
+   <div id="hearts" class="custard" role="img"></div>
+   <div id="banner" role="button" aria-label="Choose level" tabindex="0">
+    <svg viewBox="0 0 352 112" width="100%" height="100%">
+     <g stroke="#7440b2" stroke-width="4" stroke-linejoin="round">
+      <path d="M47 26L7 36Q2 37 6 43L24 63L12 88Q8 95 17 94L75 83L70 34Z M305 26L345 36Q350 37 346 43L328 63L340 88Q344 95 335 94L277 83L282 34Z" fill="#ac6cec"/>
+      <path d="M74 84L43 73L42 36L76 44Z M278 84L309 73L310 36L276 44Z" fill="#713bb0"/>
+      <path d="M42 23Q43 12 54 11Q176 -2 298 11Q309 12 310 23L309 69Q309 79 296 77Q176 64 56 77Q43 79 43 69Z" fill="url(#band)"/>
+     </g>
+     <path d="M50 23Q52 17 60 17Q176 5 292 17Q300 17 302 23" fill="none" stroke="#efc9ff" stroke-width="4" stroke-linecap="round"/>
+     <use href="#star" x="18" y="23" width="52" height="52" transform="rotate(-12 44 49)"/>
+     <use href="#star" x="282" y="23" width="52" height="52" transform="rotate(12 308 49)"/>
+    </svg>
+    <div id="wave"></div><div id="levelName"></div>
+    <div id="meter" hidden><div></div></div>
+   </div>
+   <div id="options">
+    <button class="round custard" id="sound"></button><button class="round custard" id="hold" aria-label="Pause and help"><svg><use href="#pause"/></svg></button>
+   </div>
+ </div>
+ <div id="dock">
+   <button id="library" aria-label="Squishy book"><svg><use href="#book"/></svg><span id="count"></span></button>
+   <div id="tray" class="custard"></div>
+   <button id="go" class="go green"><svg><use href="#play"/></svg>Play</button>
+ </div>
+ <div id="live" aria-live="polite" class="srOnly"></div>
+ <div id="overlay" hidden><section id="panel" class="custard" role="dialog" aria-modal="true" aria-labelledby="heading"></section></div>
+</main>
+</div>
+<img id="newToys" src="../friends.webp" hidden alt="">
+<img id="newFoes" src="../critters.webp" hidden alt="">
+<img id="toySheet" src="../toys.webp" hidden alt="">
+<img id="foeSheet" src="../foes.webp" hidden alt="">
+<dialog id="toyRoom" aria-label="Squishy Playroom"><squishy-playroom></squishy-playroom></dialog>
+<dialog id="parentHelp" aria-label="For grown-ups">
+ <div class="handoff"><h2>For grown-ups</h2><p>Progress saves on this device. Leave during a wave and you’ll restart that wave with your team. For a quiet break, pause or use the speaker button.</p><p>Open the star book to try the Playroom. The castle waits for you.</p><button type="button" data-do="stay" autofocus>Back to pause</button></div>
+</dialog>
+<script src="../audio.js?v=5f912cc6a7e5"></script>
+<script src="../game.js?v=92733aeebf05"></script>
+</body></html>

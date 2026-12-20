@@ -1,0 +1,32 @@
+name: Squishy Castle Linux
+on:
+  push:
+    branches: ['build/squishy-desktop*']
+    paths: ['desktop-linux/**', 'offline/**', '.github/workflows/linux.yml']
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  build:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 25
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - name: Prepare GTK and Flatpak build tools
+        run: |
+          sudo apt-get update -qq
+          sudo apt-get install --no-install-recommends -y libwebkitgtk-6.0-dev flatpak xvfb xauth dbus-x11 desktop-file-utils
+      - name: Compile and package offline game
+        run: bash desktop-linux/package.sh
+      - name: Test package on an isolated X display
+        run: |
+          dbus-run-session -- xvfb-run -a -s '-screen 0 1280x800x24' bash desktop-linux/test.sh
+      - uses: actions/upload-artifact@v4
+        with:
+          name: squishy-castle-linux
+          path: linux-out/SquishyCastle-x86_64.flatpak*
+          if-no-files-found: error
+          retention-days: 7
+

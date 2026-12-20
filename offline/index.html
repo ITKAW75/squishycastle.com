@@ -1,0 +1,50 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta name="robots" content="noindex,nofollow">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; font-src 'self'; media-src 'self' blob: data:; frame-src 'none'; object-src 'none'; base-uri 'none'; form-action 'none'">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#35cbfa">
+<title>Squishy Castle • Verdant Isles</title>
+<link rel="manifest" href="./app.webmanifest">
+<link rel="icon" href="./favicon.webp">
+<link rel="stylesheet" href="./menu.css">
+<script src="./menu.js" defer></script>
+</head>
+<body>
+<main class="hero">
+  <picture><source media="(max-aspect-ratio: 1/1)" srcset="./portrait.webp"><img class="meadow" alt="" src="./meadow.webp"></picture>
+  <div class="sparkles" aria-hidden="true"></div>
+  <div class="mast">
+    <span class="brand"><svg viewBox="0 0 32 32" aria-hidden="true"><path d="M3 22 11 8l8 14H3ZM15 25l7-12 7 12H15Z" stroke="currentColor" stroke-width="2" stroke-linejoin="round" fill="none"/></svg>Verdant Isles</span>
+    <div class="controls">
+      <button class="help" id="music" aria-label="Title music" aria-pressed="false"><svg viewBox="0 0 32 32" aria-hidden="true"><path fill="currentColor" d="M11 6 28 3v19c0 5-11.5 7.5-11.5 1 0-3.6 5.2-5.7 8.1-4.5v-9l-10.2 2V25c0 5.8-11.6 7-11.6 1.2 0-3 4-5 8.2-4.1Z"/><path class="muted" d="M4 4 28 28" stroke="#df247e" stroke-width="3.5" stroke-linecap="round"/></svg></button>
+      <button data-parent class="help" aria-haspopup="dialog"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" aria-hidden="true"><circle cx="12" cy="12" r="10"/><path d="M12 7v1m0 4v5"/></svg>Grown-ups</button>
+    </div>
+  </div>
+  <h1><img src="./logo.webp" alt="Squishy Castle" width="1140" height="585"></h1>
+  <div class="hero-links">
+    <a class="jelly play" id="start" href="./play/"><svg viewBox="0 0 32 32" aria-hidden="true"><path fill="currentColor" d="M5 5Q5 0 10 2.8L28.4 13.1Q33 16 28.4 18.9L10 29.2Q5 32 5 27Z"/></svg><span>Play</span></a>
+    <a class="jelly watch" id="room" href="./playroom/"><img alt="" src="./favicon.webp">Playroom</a>
+  </div>
+  <button id="install" class="help" hidden>Install game</button>
+</main>
+<dialog id="parents" aria-labelledby="parentTitle">
+  <h2 id="parentTitle">For grown-ups</h2>
+  <p>Pick a squishy and tap a + spot. Choose Play to start a wave. Pair Frost with Ember for a surprise!</p>
+  <p>All five levels and the Playroom are here. Progress stays on this device. If you leave during a wave, it starts over with your team.</p>
+  <p id="ready" role="status"></p>
+  <div class="options">
+    <button class="help" id="movie">Replay intro</button>
+    <button class="help" id="exit" hidden>Quit game</button>
+    <button class="help" id="back" autofocus>Back</button>
+  </div>
+</dialog>
+<section id="cinema" hidden aria-label="Opening movie">
+ <video preload="none" playsinline disablepictureinpicture disableremoteplayback poster="./poster.webp"></video>
+ <button class="help" data-skip>Skip <svg aria-hidden="true" viewBox="0 0 24 24" fill="currentColor"><path d="M4 4v16l12-8zM17 4h3v16h-3z"/></svg></button>
+</section>
+<audio preload="none" loop src="./castle-lullaby.mp3"></audio>
+</body>
+</html>

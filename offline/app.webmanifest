@@ -1,0 +1,37 @@
+{
+  "id": "./",
+  "name": "Squishy Castle",
+  "short_name": "Squishy Castle",
+  "description": "Protect the castle across five lands. Squeeze 32 magical friends in the Playroom. Play offline on this device.",
+  "lang": "en",
+  "start_url": "./",
+  "scope": "./",
+  "display": "fullscreen",
+  "background_color": "#8addeb",
+  "theme_color": "#8addeb",
+  "categories": [
+    "games",
+    "kids",
+    "entertainment"
+  ],
+  "icons": [
+    {
+      "src": "./icon-192.png",
+      "type": "image/png",
+      "sizes": "192x192",
+      "purpose": "any"
+    },
+    {
+      "src": "./icon-512.png",
+      "type": "image/png",
+      "sizes": "512x512",
+      "purpose": "any"
+    },
+    {
+      "src": "./icon-safe.png",
+      "type": "image/png",
+      "sizes": "512x512",
+      "purpose": "maskable"
+    }
+  ]
+}

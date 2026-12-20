@@ -1,0 +1,11 @@
+[Desktop Entry]
+Type=Application
+Name=Squishy Castle
+Comment=Guard a magical castle with Rosie and her friends
+Exec=squishy-castle
+Icon=com.squishycastle.SquishyCastle
+Categories=Game;StrategyGame;KidsGame;
+Keywords=Squishy;Castle;Tower;Defense;Playroom;
+Terminal=false
+StartupNotify=true
+
