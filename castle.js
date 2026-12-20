@@ -7,6 +7,51 @@
   const reduced = matchMedia('(prefers-reduced-motion: reduce)')
   const canPreview = typeof dialog.showModal === 'function'
 
+  // A separate, muted-by-default menu theme. Never share state with game SFX.
+  const music = $('#home-theme')
+  const note = $('#music-toggle')
+  let enabled = false, away = false, watching = false, nearEnd = false, revision = 0
+  const available = () => !away && !watching && !document.hidden
+  function musicState(on) {
+    enabled = on
+    music.muted = !enabled
+    note.setAttribute('aria-pressed', String(enabled))
+    note.title = enabled ? 'Mute music' : 'Play music'
+  }
+  function syncMusic() {
+    const id = ++revision
+    if (!available()) {
+      nearEnd = false
+      music.pause()
+      return
+    }
+    // Some devices defer even silent playback until the first tap.
+    music.play().catch(() => {
+      if (id === revision && available()) musicState(false)
+    })
+  }
+  note.addEventListener('click', () => {
+    musicState(!enabled)
+    if (enabled) syncMusic()
+  })
+  music.addEventListener('timeupdate', () => {
+    if (music.currentTime > music.duration - 1) nearEnd = true
+    else if (music.currentTime > 1) nearEnd = false
+  })
+  function resumeLoop() {
+    if (available() && music.paused && (music.ended || (nearEnd && music.currentTime === 0))) {
+      nearEnd = false
+      syncMusic()
+    }
+  }
+  music.addEventListener('pause', resumeLoop)
+  music.addEventListener('ended', resumeLoop)
+  window.addEventListener('pagehide', () => { away = true; syncMusic() })
+  window.addEventListener('pageshow', () => { away = false; syncMusic() })
+  document.addEventListener('visibilitychange', syncMusic)
+  musicState(false)
+  note.hidden = false
+
   // Keep normal links for downloads, new tabs and browsers without modal support.
   for (const link of document.querySelectorAll('[data-watch],[data-shot]')) {
     link.addEventListener('click', event => {
@@ -26,6 +71,8 @@
       }
       dialog.showModal()
       if (film) {
+        watching = true
+        syncMusic()
         if (!video.hasAttribute('src')) video.src = link.href
         // Mobile browsers may require a second tap on the native controls.
         video.play().catch(() => {})
@@ -44,6 +91,8 @@
     video.pause()
     video.removeAttribute('src')
     video.load()
+    watching = false
+    syncMusic()
   })
   document.addEventListener('visibilitychange', () => {
     if (document.hidden) video.pause()

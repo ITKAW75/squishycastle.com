@@ -785,9 +785,15 @@ function mountMap(){
  const map=boards[stage], paths=vertical?map.P:map.L
  const width=vertical?56:stage>=3?46:52
  const mirroredMap=mirrored()&&!vertical
- el.width=viewW;el.height=viewH
+ // The roads continue beyond the first enemy spawn location.
+ const out=vertical?0:Math.round(W*.76)
+ el.width=viewW+out;el.height=viewH+(vertical?H:0)
+ el.style.width=el.width/viewW*100+'%'
+ el.style.height=el.height/viewH*100+'%'
+ el.style.left=mirroredMap?-out/viewW*100+'%':'0'
+ el.style.pointerEvents='none'
  const c=el.getContext('2d')
- if(mirroredMap){c.translate(W,0);c.scale(-1,1)}
+ if(mirroredMap){c.translate(el.width,0);c.scale(-1,1)}
  c.save();c.lineJoin='round';c.lineCap='round'
  let seed=713*stage
  function r(){seed=(Math.imul(seed,1664525)+1013904223)>>>0;return seed/4294967296}
@@ -803,11 +809,11 @@ function mountMap(){
   else {track.moveTo(504,387);track.lineTo(552,381)}
   for(let i=1;i<=500;i+=2)track.lineTo(path[i].x,path[i].y)
   const end=path.at(-1)
-  if(vertical)track.lineTo(end.x,1720);else track.lineTo(1750,end.y)
+  if(vertical)track.lineTo(end.x,el.height+10);else track.lineTo(el.width+10,end.y)
  }
  // Clip each path to the castle wall, so a side lane disappears behind its garden.
  const edge=vertical?'M260 329 L264 371 L261 381 L248 397 L256 419 L290 437 L357 451 L417 444 L469 441 L532 443 L580 450 L650 437 L681 420 L682 402 L657 382 L646 341 Z':'M177 374 L575 296 L491 353 L533 363 L545 382 L563 410 L554 441 L554 500 L586 542 L509 573 L448 575 L351 583 L289 601 L180 579 Z'
- const outer=new Path2D(edge);outer.rect(-50,-50,viewW+100,viewH+100);c.clip(outer,'evenodd')
+ const outer=new Path2D(edge);outer.rect(-50,-50,el.width+100,el.height+100);c.clip(outer,'evenodd')
  for(const [extra,color] of [[9,'#728a3233'],[5,'#a4914166'],[1,'#e7a973'],[0,'#ffcf99'],[-9,'#ffdaa6']]){
   c.lineWidth=width+extra;c.strokeStyle=color;c.stroke(track)
  }
@@ -825,7 +831,7 @@ function mountMap(){
    }
   }
  }
- c.restore();c.fillStyle=map.tone;c.fillRect(0,0,viewW,viewH)
+ c.restore();c.globalCompositeOperation='source-atop';c.fillStyle=map.tone;c.fillRect(0,0,el.width,el.height)
 }
 function gardenMagic(){
  const [cx,cy]=vertical?front:flipPt(gate)
@@ -879,7 +885,7 @@ function spray(obj,d,c,n,k){
  burst(a.x,a.y-d,c,n,k)
 }
 function shock(e,c,r){const a=actor(e);ring(a.x,a.y-20,c,r)}
-let pixel=1,aspect=1,hover=-1,fxTime=0
+let margin=0,pixel=1,aspect=1,hover=-1,fxTime=0
 function pathOval(x,y,rx,ry){
  ctx.beginPath();ctx.ellipse(x,y,rx,ry,0,0,tau)
 }
@@ -1142,7 +1148,7 @@ function callout(){
 }
 function draw(){
  fxTime=age*motion
- ctx.clearRect(0,0,viewW,viewH);scenery()
+ ctx.clearRect(-margin,0,viewW+2*margin,viewH);scenery()
  const nearest=drag?.moving?whichPlot(drag,122)?.i:hover
  if(g.armed||drag?.moving){
   const id=drag?.id??g.pick
@@ -1486,62 +1492,44 @@ let resizeFrame=0, layoutKey=''
 function scheduleFit(){
  if(!resizeFrame)resizeFrame=requestAnimationFrame(()=>{resizeFrame=0;fit()})
 }
+// Only scenery can cross the safe area. The interactive board keeps the
+// same camera, coordinate space and aspect ratio at every screen size.
 function backdrop(){
  const cv=$('fringe')
  const plate=$(stage?(vertical?'glade':'garden'):(vertical?'tallLand':'land'))
  if(!plate.naturalWidth||!ready)return
- // Continue a few pixels of the landscape beyond the map, falling out of
- // focus as they recede. No part of the interactive board is rescaled.
- const r=field.getBoundingClientRect(),cw=cv.clientWidth,ch=cv.clientHeight
- if(!cw||!ch)return
- const ratio=Math.min(1,1250/Math.max(cw,ch))
- const W=cv.width=Math.round(cw*ratio),H=cv.height=Math.round(ch*ratio)
- const x=Math.round(r.left*ratio),y=Math.round(r.top*ratio)
- const w=Math.round(r.width*ratio),h=Math.round(r.height*ratio)
- const c=cv.getContext('2d'),flip=stage&&mirrored()&&!vertical
- c.save()
- if(flip){c.translate(2*x+w,0);c.scale(-1,1)}
- c.drawImage(plate,x,y,w,h)
- c.restore()
- const filter=getComputedStyle(plate).filter
- cv.style.filter=(filter==='none'?'':filter+' ')+'blur(10px)'
- if(stage){
-  c.fillStyle=boards[stage].tone;c.fillRect(x,y,w,h)
+ const r=field.getBoundingClientRect(), frame=cv.getBoundingClientRect()
+ if(!frame.width||!frame.height)return
+ const dpr=Math.min(devicePixelRatio||1,3,3000/Math.max(frame.width,frame.height))
+ const w=cv.width=Math.round(frame.width*dpr),h=cv.height=Math.round(frame.height*dpr)
+ const c=cv.getContext('2d',{alpha:false})
+ c.imageSmoothingQuality='high'
+ const flip=stage&&mirrored()&&!vertical
+ if(flip){c.translate(w,0);c.scale(-1,1)}
+ // Draw the center without warping. Only extend the outer garden if a
+ // tablet, split view or ultrawide window exceeds the painted panorama.
+ function spans(offset,length,extent,screen,source,art){
+  const first=Math.round(offset*screen/extent)
+  const last=Math.round((offset+length)*screen/extent)
+  const start=Math.floor((art-source)/2),end=start+source
+  const scale=(last-first)/source
+  return [[0,start,Math.min(0,first-Math.round(start*scale)),first],
+          [start,end,first,last],
+          [end,art,last,Math.max(screen,last+Math.round((art-end)*scale))]]
  }
- const right=W-x-w,bottom=H-y-h
- // Mirror narrow strips at the edges. Keep the castle out of the margins.
- for(const [gap,start,sign] of [[x,x,-1],[right,x+w,1]]){
-  if(gap<1)continue
-  const sample=Math.max(1,Math.min(Math.round(w*.046),gap))
-  c.save();c.translate(start,0);c.scale(-1,1)
-  c.drawImage(cv,start-(sign<0?0:sample),y,sample,h,sign<0?0:-gap,y,gap,h)
-  c.restore()
+ const xs=spans(flip?frame.right-r.right:r.left-frame.left,r.width,frame.width,w,viewW,plate.naturalWidth)
+ const ys=spans(r.top-frame.top,r.height,frame.height,h,viewH,plate.naturalHeight)
+ for(const [l,u,x,x1] of xs)for(const [t,v,y,y1] of ys){
+  if(x>=w||y>=h||x1<=0||y1<=0)continue
+  c.drawImage(plate,l,t,u-l,v-t,x,y,x1-x,y1-y)
  }
- for(const [gap,start,sign] of [[y,y,-1],[bottom,y+h,1]]){
-  if(gap<1)continue
-  const sample=Math.max(1,Math.min(Math.round(h*.032),gap))
-  c.save();c.translate(0,start);c.scale(1,-1)
-  c.drawImage(cv,0,start-(sign<0?0:sample),W,sample,0,sign<0?0:-gap,W,gap)
-  c.restore()
- }
- // Blend the reflected edges with soft peripheral color, including on
- // iOS versions which do not support a canvas blur filter.
- const haze=document.createElement('canvas')
- haze.width=Math.max(1,Math.round(W/19));haze.height=Math.max(1,Math.round(H/19))
- haze.getContext('2d').drawImage(cv,0,0,haze.width,haze.height)
- c.drawImage(haze,0,0,W,H)
- for(const [sx,sy,dx,dy] of [[x,0,0,0],[x+w,0,W,0],[0,y,0,0],[0,y+h,0,H]]){
-  if(sx===dx&&sy===dy)continue
-  const shade=c.createLinearGradient(sx,sy,dx,dy)
-  shade.addColorStop(0,'rgba(40,18,80,0)')
-  shade.addColorStop(1,'rgba(40,18,80,.24)')
-  c.fillStyle=shade;c.fillRect(0,0,W,H)
- }
+ cv.style.filter=getComputedStyle(plate).filter
+ $('tint').style.backgroundColor=stage?boards[stage].tone:'transparent'
 }
 function fit(){
  const w=game.clientWidth,h=game.clientHeight
  if(!w||!h)return
- const key=[w,h,innerWidth,innerHeight,stage,devicePixelRatio,ready].join('/')
+ const key=[w,h,game.offsetTop,game.offsetLeft,$('screen').clientWidth,$('screen').clientHeight,innerWidth,innerHeight,stage,devicePixelRatio,ready].join('/')
  if(key===layoutKey)return
  layoutKey=key
  const wasVertical=vertical
@@ -1581,9 +1569,14 @@ function fit(){
  const density=Math.min(2,window.devicePixelRatio||1)
  const canvas=$('scene')
  pixel=lim(scale*density,.7,1.52)
- const cw=Math.round(viewW*pixel),ch=Math.round(viewH*pixel)
+ // Keep the outer characters whole as they arrive in landscape.
+ margin=vertical?0:156
+ canvas.style.left=-margin/viewW*100+'%'
+ canvas.style.width=(viewW+2*margin)/viewW*100+'%'
+ const cw=Math.round((viewW+2*margin)*pixel),ch=Math.round(viewH*pixel)
  if(canvas.width!==cw||canvas.height!==ch){canvas.width=cw;canvas.height=ch}
- ctx.setTransform(canvas.width/viewW,0,0,canvas.height/viewH,0,0)
+ ctx.setTransform(canvas.width/(viewW+2*margin),0,0,canvas.height/viewH,0,0)
+ ctx.translate(margin,0)
  ctx.imageSmoothingQuality='high'
  aspect=1
  if(ready){draw();Reel.repaint()}

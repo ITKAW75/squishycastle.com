@@ -8,8 +8,7 @@
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-title" content="Squishy Castle">
-<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
-<meta name="theme-color" content="#8addeb">
+<meta name="theme-color" content="#35cbfa">
 <title>Play Squishy Castle • Verdant Isles</title>
 <meta name="description" content="Choose your squishies and defend the smiling castle. Play free at SquishyCastle.com.">
 <link rel="canonical" href="https://squishycastle.com/play/">
@@ -278,13 +277,20 @@ body.portrait #reel[data-state=idle] .twink{opacity:0}
 body.portrait #panel.book .toRoom{left:15rem;font-size:33rem}
 body.portrait #panel.book h1{font-size:48rem;margin-left:64rem}
 /* Keep the HUD and controls out of the camera, browser and home-gesture areas. */
+/* The sky, paths and ground continue under the system areas. */
+:root{--north:env(safe-area-inset-top,0px);--south:env(safe-area-inset-bottom,0px);--west:env(safe-area-inset-left,0px);--east:env(safe-area-inset-right,0px)}
 html,body{height:100%;overflow:hidden;overscroll-behavior:none}
-#fringe{position:fixed;inset:0;width:100%;height:100%;pointer-events:none;transform:scale(1.065)}
-#game{inset:env(safe-area-inset-top,0px) env(safe-area-inset-right,0px) env(safe-area-inset-bottom,0px) env(safe-area-inset-left,0px)}
-@supports(height:100dvh){
- #game{height:calc(100dvh - env(safe-area-inset-top,0px) - env(safe-area-inset-bottom,0px));bottom:auto}
+html,html:fullscreen{background:#35cbfa}
+#screen{position:fixed;inset:0;background:#35cbfa;isolation:isolate}
+#fringe,#tint{position:absolute;top:0;left:0;width:100%;height:calc(100% + 96px);pointer-events:none}
+#game{position:absolute;inset:var(--north) var(--east) var(--south) var(--west);overflow:visible}
+#field{overflow:visible}
+#field>img{visibility:hidden;pointer-events:none}
+#overlay{inset:calc(-1 * var(--north)) calc(-1 * var(--east)) calc(-1 * var(--south)) calc(-1 * var(--west));padding:var(--north) var(--east) var(--south) var(--west)}
+@media(orientation:portrait){
+ /* Older Home Screen installs can still draw a glass edge below the clock. */
+ html.ios-app{--north:calc(env(safe-area-inset-top,0px) + clamp(10px,env(safe-area-inset-top,0px) * .72,42px))}
 }
-#field{overflow:hidden;box-shadow:0 0 18px #42276c20}
 body:not(.vertical) #reel{font-size:var(--wide-reel,1rem)}
 body:not(.vertical) #game.battle #dock{bottom:16rem}
 body.vertical:not(.portrait) #game.battle #dock{bottom:22rem}
@@ -296,22 +302,13 @@ body.vertical:not(.portrait) #game.battle #dock{bottom:22rem}
  #hud{top:max(21rem,7px)}
  #banner{min-height:34px}
 }
-/* Color the overscroll and the iPhone status area even before the art decodes. */
-html{background:#5bb7e6}
-html:fullscreen{width:100%;height:100%;background:#5bb7e6}
-body::before{content:"";position:fixed;inset:0 0 auto;pointer-events:none;height:env(safe-area-inset-top,0px);background:linear-gradient(#215889aa,#286dae22);z-index:1}
-html.ios-app body::before{background:linear-gradient(#214871d9,#236da985)}
 #panel.pause .pauseExtras{display:flex;flex-wrap:wrap;gap:8px;align-items:center;justify-content:center;margin-top:clamp(8px,18rem,16px)}
 #panel.pause .pauseExtras .grownups{margin-top:0}
 #panel.pause [data-do=fullscreen]{min-height:40px;padding:9rem 22rem;border-radius:4em;background:#e1f4ff;color:#344e86;font:clamp(14px,28rem,23px) Fredoka,sans-serif}
 #panel.pause [data-do=fullscreen]::before{content:'';height:1em;width:1em;margin-right:.34em;background:linear-gradient(currentColor,currentColor) top left/40% 2px,linear-gradient(currentColor,currentColor) top left/2px 40%,linear-gradient(currentColor,currentColor) top right/40% 2px,linear-gradient(currentColor,currentColor) top right/2px 40%,linear-gradient(currentColor,currentColor) bottom right/40% 2px,linear-gradient(currentColor,currentColor) bottom right/2px 40%,linear-gradient(currentColor,currentColor) bottom left/40% 2px,linear-gradient(currentColor,currentColor) bottom left/2px 40%;background-repeat:no-repeat}
 @media(max-height:420px){#panel.pause [data-do=fullscreen]{min-height:34px}#panel.pause .pauseExtras{margin-top:7px}}
 @media(max-height:330px){#panel.pause .story{margin-block:11rem 2rem}#panel.pause .wideLine{font-size:max(10px,29rem)}#panel.pause .actionRow button{margin-top:14rem}#panel.pause{padding-block:16rem}}
-@media(orientation:portrait){
- html.ios-app{--ios-top:max(20px,env(safe-area-inset-top,0px))}
- html.ios-app #game{top:var(--ios-top);height:calc(100% - var(--ios-top) - env(safe-area-inset-bottom,0px))}
- html.ios-app body::before{height:var(--ios-top)}
-}
+
 
 </style>
 <!-- Copyright (c) 2011 Juan Montoreano (juan@remolacha.biz), with Reserved Font Names "Lilita One"
@@ -579,13 +576,14 @@ OTHER DEALINGS IN THE FONT SOFTWARE.
   </symbol>
  </defs>
 </svg>
-<canvas id="fringe" aria-hidden="true"></canvas>
+<div id="screen">
+<canvas id="fringe" aria-hidden="true"></canvas><div id="tint" aria-hidden="true"></div>
 <main id="game" aria-label="Squishy Castle">
  <div id="field">
-   <img id="land" src="../land.webp" alt="" draggable="false">
-   <img id="tallLand" src="../tall.webp" alt="" draggable="false">
-   <img id="garden" src="../garden.webp" alt="" draggable="false">
-   <img id="glade" src="../glade.webp" alt="" draggable="false">
+   <img id="land" src="./land-wide.webp" alt="" draggable="false">
+   <img id="tallLand" src="./tall-wide.webp" alt="" draggable="false">
+   <img id="garden" src="./garden-wide.webp" alt="" draggable="false">
+   <img id="glade" src="./glade-wide.webp" alt="" draggable="false">
    <canvas id="routes" hidden></canvas>
    <canvas id="scene" width="1672" height="941" aria-label="Defend the smiling castle. Put squishies on the plus signs."></canvas>
    <div id="spots"></div>
@@ -618,6 +616,7 @@ OTHER DEALINGS IN THE FONT SOFTWARE.
  <div id="live" aria-live="polite" class="srOnly"></div>
  <div id="overlay" hidden><section id="panel" class="custard" role="dialog" aria-modal="true" aria-labelledby="heading"></section></div>
 </main>
+</div>
 <img id="newToys" src="../friends.webp" hidden alt="">
 <img id="newFoes" src="../critters.webp" hidden alt="">
 <img id="toySheet" src="../toys.webp" hidden alt="">
@@ -632,5 +631,5 @@ OTHER DEALINGS IN THE FONT SOFTWARE.
   <p class="loadMessage" role="status" hidden></p>
  </div>
 </dialog>
-<script src="../game.js?v=c0e2ca813e78"></script>
+<script src="../game.js?v=ca0a902123e3"></script>
 </body></html>

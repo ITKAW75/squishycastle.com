@@ -12,7 +12,6 @@
   <meta name="mobile-web-app-capable" content="yes">
   <meta name="apple-mobile-web-app-capable" content="yes">
   <meta name="apple-mobile-web-app-title" content="Squishy Castle">
-  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
   <link rel="icon" type="image/webp" href="./favicon.webp">
   <meta property="og:site_name" content="Verdant Isles">
   <meta property="og:type" content="website">
@@ -46,8 +45,8 @@
   </script>
   <link rel="preload" href="./lilita.woff2" as="font" type="font/woff2" crossorigin>
   <link rel="preload" href="./fredoka.woff2" as="font" type="font/woff2" crossorigin>
-  <link rel="stylesheet" href="./castle.css?v=f4f43c2cfc6e">
-  <script src="./castle.js?v=697c6dc95c27" defer></script>
+  <link rel="stylesheet" href="./castle.css?v=b4d6ad3c4569">
+  <script src="./castle.js?v=36ba74f72f32" defer></script>
 </head>
 <body>
   <svg class="symbols" aria-hidden="true" xmlns="http://www.w3.org/2000/svg">
@@ -72,6 +71,7 @@
       <symbol id="share-link" viewBox="0 0 32 32"><path d="M16 19V3m-6 6 6-6 6 6M9 13H7a2 2 0 0 0-2 2v12a2 2 0 0 0 2 2h18a2 2 0 0 0 2-2V15a2 2 0 0 0-2-2h-2" fill="none" stroke="currentColor" stroke-width="3" stroke-linejoin="round" stroke-linecap="round"/></symbol>
     </defs>
   </svg>
+  <audio id="home-theme" src="./castle-lullaby.mp3" loop muted preload="none" hidden></audio>
   <main>
     <section class="hero" aria-label="Squishy Castle" id="home">
       <picture>
@@ -84,6 +84,9 @@
         <a class="help save-link" href="#parents"><svg aria-hidden="true"><use href="#add-screen"/></svg>Add to Home Screen</a>
         <a class="enter-room" href="./playroom/"><img alt="" src="./favicon.webp" width="42" height="42">Playroom</a>
         <a class="help guide-link" href="#how" aria-label="How to play"><svg aria-hidden="true"><use href="#book"/></svg><span>How to play</span></a>
+        <button type="button" hidden class="help music" id="music-toggle" aria-pressed="false" aria-label="Home screen music" title="Play music">
+          <svg aria-hidden="true" viewBox="0 0 32 32"><path fill="currentColor" d="M11 6 28 3v19c0 5-11.5 7.5-11.5 1 0-3.6 5.2-5.7 8.1-4.5v-9l-10.2 2V25c0 5.8-11.6 7.3-11.6 1.2 0-3.7 5.2-5.7 8.2-4.5Z"/><path class="off" d="M4 4 28 28" fill="none" stroke="#fff" style="stroke:white;stroke-width:7"/><path class="off" d="M4 4 28 28" fill="none"/></svg>
+        </button>
       </div>
       <h1><img src="./logo.webp" width="1140" height="585" alt="Squishy Castle" fetchpriority="high"></h1>
       <div class="hero-links">

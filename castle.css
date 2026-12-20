@@ -245,3 +245,86 @@ dialog :focus-visible{outline-color:#f9cfff}
  .install li{gap:10px}
  .install h2{font-size:28px}
 }
+
+/* Home controls follow the phone's actual usable area. */
+.mast .music{
+  flex:none;justify-content:center;pointer-events:auto;align-self:center;
+  width:clamp(42px,3.5vw,64px);height:clamp(42px,3.5vw,64px);padding:0;margin-left:max(7px,1vw)
+}
+.music svg{width:55%;height:55%}
+.music .off{stroke:#af2465;stroke-width:3.5;stroke-linecap:round}
+.music[aria-pressed=true]{color:#9a225f;background:linear-gradient(#fff,#ffe0f6);box-shadow:0 3px #bf588f,inset 0 -3px #f6add4}
+.music[aria-pressed=true] .off{display:none}
+@media(max-width:980px){
+ .mast .guide-link{padding:0;justify-content:center;height:42px;width:42px}
+ .mast .guide-link span{display:none}
+ .mast .guide-link svg{width:53%;height:53%}
+}
+@media(max-width:670px){
+ .mast .enter-room{margin-right:7px;padding-inline:.8em}
+ .mast .brand{font-size:clamp(12px,3.65vw,18px)}
+}
+@media(max-width:367px){
+ .mast .brand{font-size:12px;gap:.14em}
+ .mast .enter-room{padding-inline:.64em;font-size:13px}
+}
+@media(max-aspect-ratio:9/10){
+ .hero{--bar:max(3.6vw,calc(env(safe-area-inset-top,0px) + 8px))}
+ .mast{top:var(--bar);left:4vw;right:4vw}
+ .mast .music{align-self:flex-start}
+ .mast .enter-room{min-height:42px}
+ .hero h1{top:max(9.8%,calc(var(--bar) + 57px))}
+ .hero-links{bottom:max(9%,68px)}
+}
+@media(max-aspect-ratio:9/10) and (display-mode:standalone), (max-aspect-ratio:9/10) and (display-mode:fullscreen){
+ .hero{height:max(139vw,100svh);--bar:max(3.6vw,calc(env(safe-area-inset-top,0px) + clamp(10px,env(safe-area-inset-top,0px) * .72,42px)));--home:max(0px,env(safe-area-inset-bottom,0px))}
+ .mast .save-link{bottom:calc(var(--home) - 1px)}
+ .hero .more{bottom:var(--home)}
+ .hero::after{bottom:calc(var(--home) - 1px)}
+ .hero .meadow,.hero .sparkles{clip-path:inset(0 0 var(--home))}
+ .hero{background:var(--cream)}
+ .hero .meadow{--drop:calc(env(safe-area-inset-top,0px) * 1.18);top:var(--drop);height:calc(100% - var(--drop));object-position:50% 24%}
+ .hero picture{position:absolute;inset:0;background:linear-gradient(#38cafa 40%,var(--cream) 70%);z-index:-2}
+ .hero picture .meadow{z-index:auto;mask-image:linear-gradient(transparent,black 10%)}
+ .hero-links{bottom:max(10%,calc(63px + var(--home)))}
+}
+@media(max-aspect-ratio:61/100){
+ .hero h1{width:min(76vw,37.5svh,calc(64svh - var(--bar) * 1.42 - 71px))}
+}
+@media(min-aspect-ratio:901/1000) and (max-width:980px){
+ .mast{top:max(9px,calc(env(safe-area-inset-top,0px) + 5px));left:max(2.4vw,calc(env(safe-area-inset-left,0px) + 6px));right:max(2.4vw,calc(env(safe-area-inset-right,0px) + 6px))}
+ .mast .enter-room,.mast .guide-link,.mast .music,.mast .save-link{min-height:38px}
+ .mast .guide-link,.mast .music{width:38px;height:38px}
+ .mast .save-link,.mast .enter-room{padding:.35em .7em}
+}
+@media(min-aspect-ratio:901/1000) and (max-width:660px){
+ .mast .brand{font-size:12px}
+ .mast .save-link{font-size:12px}
+}
+@media(orientation:landscape) and (max-height:500px){
+ .hero{--gutter:max(2.4vw,calc(6px + env(safe-area-inset-left,0px)));--logo:min(29vw,56svh);height:max(310px,100svh)}
+ .hero h1{width:var(--logo);top:max(55px,12%);left:var(--gutter)}
+ .hero-links{left:calc(var(--gutter) + var(--logo) * .48);top:calc(max(55px,12%) + var(--logo) * .57);gap:clamp(10px,2vw,18px)}
+ .hero .play{font-size:clamp(18px,min(3.18vw,7svh),30px)}
+ .hero .watch{font-size:clamp(14px,min(2.34vw,5svh),21px)}
+ .hero .more{bottom:env(safe-area-inset-bottom,0px)}
+}
+@media(orientation:landscape) and (max-width:590px){
+ .mast .brand{font-size:0}
+ .mast .brand svg{width:27px;height:27px}
+}
+/* Use an opaque sky behind the title area so iOS can sample its colour. */
+@media(display-mode:standalone),(display-mode:fullscreen){
+ .hero::before{content:"";display:block;position:sticky;top:0;width:100%;height:calc(env(safe-area-inset-top,0px) + 54px);pointer-events:none;background:#40ceff;mask-image:linear-gradient(black 10%,transparent)}
+}
+@media(min-aspect-ratio:901/1000) and (min-height:501px) and (max-width:1150px){
+ .hero h1{top:max(11.9%,calc(env(safe-area-inset-top,0px) + 43px));width:30%}
+ .hero-links{top:max(45%,calc(env(safe-area-inset-top,0px) + 45px + 17vw))}
+}
+@media(min-aspect-ratio:901/1000) and (max-width:500px){
+ .mast .brand{font-size:0}
+ .mast .brand svg{height:28px;width:28px}
+ .hero h1{top:43px;width:28vw}
+ .hero-links{top:calc(44px + 16vw);gap:9px}
+ .mast .save-link{top:calc(58vw + 5px)}
+}
