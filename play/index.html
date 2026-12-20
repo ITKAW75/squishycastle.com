@@ -37,7 +37,7 @@ button svg,button canvas{pointer-events:none}
 button svg{display:block;width:100%;height:100%;overflow:visible}
 button:not(.spot):active{transform:scale(.935)!important}
 @media(hover:hover){button:hover:not(.spot){transform:translateY(-4rem);filter:brightness(1.04)}}
-#hud{position:absolute;top:max(21rem,env(safe-area-inset-top));left:2%;right:2%;display:flex;justify-content:space-between;align-items:flex-start;pointer-events:none}
+#hud{position:absolute;top:21rem;left:2%;right:2%;display:flex;justify-content:space-between;align-items:flex-start;pointer-events:none}
 #hud button,#dock button,#tray{pointer-events:auto}
 .custard{background:linear-gradient(#fffefa 5%,#fff4d6 100%);border:4rem solid #fffeee;box-shadow:inset 0 -4rem 0 #ffe9b0,0 0 0 3rem #e6a969,0 6rem 0 3rem #ce854f,0 13rem 12rem #76451f40}
 #hearts{border-radius:54rem;padding:10rem 13rem 13rem;display:flex;align-items:center;gap:1rem}
@@ -52,7 +52,7 @@ button:not(.spot):active{transform:scale(.935)!important}
 .round{width:75rem;height:75rem;border-radius:50%;color:#9454ce}
 .round svg{width:62%;height:62%;filter:drop-shadow(0 3rem 0 #66379e);margin-bottom:4rem}
 @media(pointer:coarse){.round:before{content:"";position:absolute;inset:-5px;border-radius:50%}}
-#dock{position:absolute;bottom:max(32rem,env(safe-area-inset-bottom));left:0;right:0;display:flex;align-items:center;justify-content:center;gap:50rem;pointer-events:none}
+#dock{position:absolute;bottom:32rem;left:0;right:0;display:flex;align-items:center;justify-content:center;gap:50rem;pointer-events:none}
 #tray{border-radius:46rem;padding:12rem 14rem 15rem;display:grid;grid-template-columns:repeat(6,130rem);gap:9rem;align-items:center}
 .pick{height:127rem;flex-direction:column;border-radius:33rem;background:linear-gradient(var(--shade) 20%,#fff8eb 125%);box-shadow:inset 0 3rem 6rem #91552532,inset 0 -3rem 0 #fffc,0 2rem 0 white;border:2rem solid #cc946547}
 .pick canvas{width:101rem;height:97rem;position:absolute;bottom:26rem;filter:drop-shadow(0 4rem 2rem #6d345838);transition:transform .2s}
@@ -122,8 +122,8 @@ h2{font:42rem/1.1 Lilita;color:#703a93}
 #tallLand,body.vertical #land{display:none}
 body.vertical #tallLand{display:block}
 body.vertical #spots button{width:16%;height:9%}
-body.vertical #dock{gap:20rem;bottom:max(31rem,env(safe-area-inset-bottom))}
-body.vertical #hud{top:max(13rem,env(safe-area-inset-top))}
+body.vertical #dock{gap:20rem;bottom:31rem}
+body.vertical #hud{top:13rem}
 body.vertical #options{gap:16rem}
 body.vertical #banner{top:-5rem}
 body.vertical #hearts{margin-top:4rem}
@@ -189,9 +189,7 @@ body.portrait .levelRow canvas{width:113rem;height:112rem}
 body.vertical #field:not([data-level="1"]) #spots button{width:14%;height:8%}
 @media(max-aspect-ratio: 7/10){#panel .round{width:108rem;height:108rem}}
 
-#fringe{display:none;position:absolute;top:83%;left:0;width:100%;height:calc(17% + var(--raise,0px));pointer-events:none}
-#game.battle #field{height:calc(100% - var(--raise,0px))}
-#game.battle #dock{gap:38rem;align-items:flex-end;bottom:max(26rem,env(safe-area-inset-bottom))}
+#game.battle #dock{gap:38rem;align-items:flex-end;bottom:26rem}
 .battle :is(#tray,#library){margin-bottom:11rem}
 #reel{font-size:1rem;width:466em;height:254em;flex:none;border-radius:50em;transform:none!important;filter:none;--turn:100%;isolation:isolate}
 #reel:disabled{opacity:1;cursor:default}
@@ -236,7 +234,7 @@ body.vertical .battle #tray{grid-template-columns:repeat(6,111rem)}
 body.vertical .battle #library{width:134rem}
 body.vertical .battle #library svg{width:126rem;top:-4rem}
 body.vertical .battle #count{white-space:nowrap;padding-inline:13rem}
-body.portrait #game.battle #dock{gap:17rem;align-items:center;bottom:max(32rem,env(safe-area-inset-bottom))}
+body.portrait #game.battle #dock{gap:17rem;align-items:center;bottom:32rem}
 body.portrait .battle :is(#library,#tray){margin-bottom:0}
 body.portrait .battle #tray{grid-template-columns:repeat(3,151rem)}
 body.portrait #reel{font-size:1rem;width:342em;height:386em}
@@ -273,6 +271,25 @@ body.portrait #reel[data-state=idle] .twink{opacity:0}
 #panel.book .toRoom::after{content:"";position:absolute;inset:-6px -2px}
 body.portrait #panel.book .toRoom{left:15rem;font-size:33rem}
 body.portrait #panel.book h1{font-size:48rem;margin-left:64rem}
+/* Keep the HUD and controls out of the camera, browser and home-gesture areas. */
+html,body{height:100%;overflow:hidden;overscroll-behavior:none}
+#fringe{position:fixed;inset:0;width:100%;height:100%;pointer-events:none;transform:scale(1.065)}
+#game{inset:env(safe-area-inset-top,0px) env(safe-area-inset-right,0px) env(safe-area-inset-bottom,0px) env(safe-area-inset-left,0px)}
+@supports(height:100dvh){
+ #game{height:calc(100dvh - env(safe-area-inset-top,0px) - env(safe-area-inset-bottom,0px));bottom:auto}
+}
+#field{overflow:hidden;box-shadow:0 0 18px #42276c20}
+body:not(.vertical) #reel{font-size:var(--wide-reel,1rem)}
+body:not(.vertical) #game.battle #dock{bottom:16rem}
+body.vertical:not(.portrait) #game.battle #dock{bottom:22rem}
+@media(pointer:coarse){
+ #panel .actionRow .soft,#panel #detail .go,.paging button,#panel.book .toRoom{min-height:30px}
+ .paging button{min-width:36px}
+ #options .round,#panel .round{min-width:32px;min-height:32px}
+ #options{gap:max(23rem,10px)}
+ #hud{top:max(21rem,7px)}
+ #banner{min-height:34px}
+}
 </style>
 <!-- Copyright (c) 2011 Juan Montoreano (juan@remolacha.biz), with Reserved Font Names "Lilita One"
 
@@ -539,13 +556,13 @@ OTHER DEALINGS IN THE FONT SOFTWARE.
   </symbol>
  </defs>
 </svg>
+<canvas id="fringe" aria-hidden="true"></canvas>
 <main id="game" aria-label="Squishy Castle">
  <div id="field">
    <img id="land" src="../land.webp" alt="" draggable="false">
    <img id="tallLand" src="../tall.webp" alt="" draggable="false">
    <img id="garden" src="../garden.webp" alt="" draggable="false">
    <img id="glade" src="../glade.webp" alt="" draggable="false">
-   <canvas id="fringe" aria-hidden="true"></canvas>
    <canvas id="routes" hidden></canvas>
    <canvas id="scene" width="1672" height="941" aria-label="Defend the smiling castle. Put squishies on the plus signs."></canvas>
    <div id="spots"></div>
@@ -592,5 +609,5 @@ OTHER DEALINGS IN THE FONT SOFTWARE.
   <p class="loadMessage" role="status" hidden></p>
  </div>
 </dialog>
-<script src="../game.js?v=3fbc641be9e4"></script>
+<script src="../game.js?v=1ff3dd7b5191"></script>
 </body></html>

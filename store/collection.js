@@ -9,13 +9,14 @@ let saved=''
 try{saved=sessionStorage.getItem(historyKey)||''}catch{}
 let selected=readPicks(saved),current=catalog.find(e=>e.slug===location.hash.slice(1))||catalog[0],tab=0,filter='all'
 const sprite=d=>'art/'+d.id+'.webp'
-const gallery=d=>d.id===1?['rosie.webp','squeeze.webp','front.webp','back.webp','box.webp']:['art/'+d.id+'-set.webp','art/'+d.id+'-squeeze.webp','cards/'+d.id+'-front.webp','cards/'+d.id+'-back.webp','art/'+d.id+'-box.webp']
-const labels=['Full set','Squeeze','Card front','Card back','Box back']
-const galleryCaption=()=>['Concept art. One squishy shown in and out of the box.','Press and hold, then release. The real material is still to be chosen.',current.magic+' • Collectible '+number(current.id),current.name+' + '+catalog[current.buddy-1].name+' • '+current.combo,'Concept packaging. The final artwork and safety labels may change.'][tab]
+const portrait=d=>'portraits/'+d.id+'.webp'
+const gallery=d=>[portrait(d),...(d.id===1?['rosie.webp','squeeze.webp','front.webp','back.webp','box.webp']:['art/'+d.id+'-set.webp','art/'+d.id+'-squeeze.webp','cards/'+d.id+'-front.webp','cards/'+d.id+'-back.webp','art/'+d.id+'-box.webp'])]
+const labels=['In hand','Full set','Squeeze','Card front','Card back','Box back']
+const galleryCaption=()=>['Digital mockup. Size, colors and finish may change.','Concept art. One squishy shown in and out of the box.','Press and hold, then release. The real material is still to be chosen.',current.magic+' • Collectible '+number(current.id),current.name+' + '+catalog[current.buddy-1].name+' • '+current.combo,'Concept packaging. The final artwork and safety labels may change.'][tab]
 const press=$('squeeze')
 let foam,amt=0,target=0,raf=0,point=0,anim=0
 function render(t){
- if(tab!==1)return
+ if(tab!==2)return
  const k=Math.min(60,t-(anim||t-20));anim=t
  amt=quiet.matches?target:target+(amt-target)*(1-Math.exp(-k/(target?69:365)))
  if(Math.abs(amt-target)<.002)amt=target
@@ -26,7 +27,7 @@ function change(v){
  target=v;anim=0
  press.querySelector('span').textContent=v?'Let go!':'Squeeze me!'
  cancelAnimationFrame(raf)
- if(foam&&tab===1)raf=requestAnimationFrame(render)
+ if(foam&&tab===2)raf=requestAnimationFrame(render)
 }
 let trigger
 press.onpointerdown=e=>{
@@ -49,11 +50,11 @@ function view(i){
  clearTimeout(trigger);cancelAnimationFrame(raf)
  press.hidden=true
  $('photo').hidden=false
- $('photo').alt=d.name+' • '+labels[tab]
- $('photo').src=src[i];$('photo').classList.toggle('tall',i>1)
+ $('photo').alt=tab===0?'Digital mockup of '+d.name+' resting in a hand':d.name+' • '+labels[tab]
+ $('photo').src=src[i];$('photo').classList.toggle('tall',i>2)
  document.querySelector('figcaption').textContent=galleryCaption()
  all('#gallery button').forEach((b,j)=>b.setAttribute('aria-pressed',j===i))
- if(tab===1){
+ if(tab===2){
   const image=new Image()
   image.onload=()=>{
    if(seq!==v)return
@@ -63,7 +64,7 @@ function view(i){
     $('photo').hidden=true;press.hidden=false
     press.setAttribute('aria-label','Squeeze '+d.name)
     change(0)
-   }catch{press.hidden=true;$('photo').hidden=false}
+   }catch{press.hidden=true;$('photo').hidden=false;document.querySelector('figcaption').textContent='A squeeze preview of '+d.name+'.'}
   }
   image.src=sprite(d)
  }
@@ -83,7 +84,7 @@ function show(d,jump=false,remember=false){
  const src=gallery(d)
  $('gallery').innerHTML=labels.map((name,i)=>'<button type="button"><img alt="" src="'+src[i]+'">'+name+'</button>').join('')
  all('#gallery button').forEach((b,i)=>b.onclick=()=>view(i))
- view(0);buttons()
+ view(d.id===1?1:0);buttons()
  if(jump){
   $('title').tabIndex=-1;$('title').focus({preventScroll:true})
   $('preview').scrollIntoView({behavior:quiet.matches?'instant':'smooth'})
@@ -100,7 +101,7 @@ lightbox.onclick=e=>{if(e.target===lightbox)lightbox.close()}
 function card(d){
  const a=document.createElement('article')
  a.className='card '+d.type;a.id='d'+d.id;a.dataset.id=d.id
- a.innerHTML='<button class="art" aria-label="Preview '+d.name+'"><img loading="lazy" src="'+sprite(d)+'" alt=""><small>'+number(d.id)+'</small><span>'+d.name+'</span></button><div class="quick"></div>'
+ a.innerHTML='<button class="art" aria-label="Preview '+d.name+'"><img loading="lazy" decoding="async" src="'+portrait(d)+'" alt=""><small>'+number(d.id)+'</small><span>'+d.name+'</span></button><div class="quick"></div>'
  a.querySelector('.art').onclick=()=>show(d,true,true)
  return a
 }

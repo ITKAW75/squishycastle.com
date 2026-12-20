@@ -393,6 +393,7 @@ function moveStage(wave){
 }
 function remount(){
  mountMap()
+ if(ready)scheduleFit()
  setupPlots();renderTray();updateHud()
 }
 const path=[[236,506],[306,532],[407,566],[543,584],[650,581],[745,560],[835,529],[939,491],[1034,466],[1130,457],[1210,460],[1310,477],[1410,503],[1520,524],[1600,531],[1780,521]]
@@ -1168,28 +1169,7 @@ const Reel=(()=>{
       l.style.left=(50+sign*(across?(u-.5)*(phone?77:83):(phone?45.6:47)))+'%'
       l.style.top=(50+sign*(across?(phone?-46.4:-45.2):(u-.5)*(phone?80:70)))+'%'
     })
-    // Reserve the real height of the toy. The lawn and hit targets stay aligned.
-    const style=game.style
-    const unit=parseFloat(document.documentElement.style.fontSize)
-    const h=game.clientHeight
-    const reserved=vertical?(phone?423:283):295
-    const bottom=vertical?.751:stage?.793:.714
-    const crop=active?Math.max(0,Math.ceil(h-(h-reserved*unit)/bottom)):0
-    style.setProperty('--raise',crop+'px')
-    $('fringe').style.display=crop?'block':'none'
-    if(crop){
-      const plate=$(stage?(vertical?'glade':'garden'):(vertical?'tallLand':'land'))
-      const cv=$('fringe')
-      // Extend the garden under the controls, keeping the road above it intact.
-      cv.width=viewW;cv.height=Math.ceil(viewH*.17)
-      const c=cv.getContext('2d')
-      const flip=stage&&mirrored()&&!vertical
-      if(flip){c.translate(cv.width,0);c.scale(-1,1)}
-      cv.style.filter=getComputedStyle(plate).filter
-      c.drawImage(plate,0,cv.height-viewH,viewW,viewH)
-    }
-    const box=field.getBoundingClientRect()
-    aspect=lim(box.height*viewW/box.width/viewH,.56,1.68)
+    // The board leaves space for the controls before a wave starts.
     dirty=true
   }
   function randomItem(list){return list[Math.floor(Math.random()*list.length)]}
@@ -1439,29 +1419,113 @@ function paintToys(box){
  }
 }
 let leafPage=0, ready=false, previousFocus=null, backTo='', lastMeter=-1,frameAt=0
+// A single rectangle for the artwork, paths, effects and all touch coordinates.
+// The view can change during loading, a spin, a pause or a toolbar transition.
+let resizeFrame=0, layoutKey=''
+function scheduleFit(){
+ if(!resizeFrame)resizeFrame=requestAnimationFrame(()=>{resizeFrame=0;fit()})
+}
+function backdrop(){
+ const cv=$('fringe')
+ const plate=$(stage?(vertical?'glade':'garden'):(vertical?'tallLand':'land'))
+ if(!plate.naturalWidth||!ready)return
+ // Continue a few pixels of the landscape beyond the map, falling out of
+ // focus as they recede. No part of the interactive board is rescaled.
+ const r=field.getBoundingClientRect(),cw=cv.clientWidth,ch=cv.clientHeight
+ if(!cw||!ch)return
+ const ratio=Math.min(1,1250/Math.max(cw,ch))
+ const W=cv.width=Math.round(cw*ratio),H=cv.height=Math.round(ch*ratio)
+ const x=Math.round(r.left*ratio),y=Math.round(r.top*ratio)
+ const w=Math.round(r.width*ratio),h=Math.round(r.height*ratio)
+ const c=cv.getContext('2d'),flip=stage&&mirrored()&&!vertical
+ c.save()
+ if(flip){c.translate(2*x+w,0);c.scale(-1,1)}
+ c.drawImage(plate,x,y,w,h)
+ c.restore()
+ const filter=getComputedStyle(plate).filter
+ cv.style.filter=(filter==='none'?'':filter+' ')+'blur(10px)'
+ if(stage){
+  c.fillStyle=boards[stage].tone;c.fillRect(x,y,w,h)
+ }
+ const right=W-x-w,bottom=H-y-h
+ // Mirror narrow strips at the edges. Keep the castle out of the margins.
+ for(const [gap,start,sign] of [[x,x,-1],[right,x+w,1]]){
+  if(gap<1)continue
+  const sample=Math.max(1,Math.min(Math.round(w*.046),gap))
+  c.save();c.translate(start,0);c.scale(-1,1)
+  c.drawImage(cv,start-(sign<0?0:sample),y,sample,h,sign<0?0:-gap,y,gap,h)
+  c.restore()
+ }
+ for(const [gap,start,sign] of [[y,y,-1],[bottom,y+h,1]]){
+  if(gap<1)continue
+  const sample=Math.max(1,Math.min(Math.round(h*.032),gap))
+  c.save();c.translate(0,start);c.scale(1,-1)
+  c.drawImage(cv,0,start-(sign<0?0:sample),W,sample,0,sign<0?0:-gap,W,gap)
+  c.restore()
+ }
+ // Blend the reflected edges with soft peripheral color, including on
+ // iOS versions which do not support a canvas blur filter.
+ const haze=document.createElement('canvas')
+ haze.width=Math.max(1,Math.round(W/19));haze.height=Math.max(1,Math.round(H/19))
+ haze.getContext('2d').drawImage(cv,0,0,haze.width,haze.height)
+ c.drawImage(haze,0,0,W,H)
+ for(const [sx,sy,dx,dy] of [[x,0,0,0],[x+w,0,W,0],[0,y,0,0],[0,y+h,0,H]]){
+  if(sx===dx&&sy===dy)continue
+  const shade=c.createLinearGradient(sx,sy,dx,dy)
+  shade.addColorStop(0,'rgba(40,18,80,0)')
+  shade.addColorStop(1,'rgba(40,18,80,.24)')
+  c.fillStyle=shade;c.fillRect(0,0,W,H)
+ }
+}
 function fit(){
- const w=game.clientWidth,h=game.clientHeight, ratio=w/h
+ const w=game.clientWidth,h=game.clientHeight
+ if(!w||!h)return
+ const key=[w,h,innerWidth,innerHeight,stage,devicePixelRatio,ready].join('/')
+ if(key===layoutKey)return
+ layoutKey=key
  const wasVertical=vertical
- vertical=ratio<1.07
+ vertical=h>w
  viewW=vertical?H:W;viewH=vertical?W:H
- const phone=vertical&&ratio<.63
- const unit=vertical?(phone?w/1090:Math.min(w/1370,h/1080)):Math.min(w/W,h/H)
+ const phone=vertical&&w/h<.69
+ const unit=vertical?(phone?Math.min(w/1090,h/1635):Math.min(w/1370,h/1080)):Math.min(w/W,h/H)
  document.documentElement.style.fontSize=unit+'px'
  document.body.classList.toggle('vertical',vertical)
  document.body.classList.toggle('portrait',phone)
- Reel.layout()
- if(wasVertical!==vertical){
-  drag=null;hover=-1;bits=[]
-  if(ready){remount();Reel.repaint()}
+ const reelScale=lim(.8+(h/unit-H)/290,.8,1)
+ game.style.setProperty('--wide-reel',reelScale+'rem')
+ // The lowest path on the later boards needs room above the spin control.
+ const reserve=vertical?(phone?427:269):254*reelScale+24
+ const clearY=vertical?1280:(stage?784:754)
+ const scale=Math.min(w/viewW,h/viewH,(h-reserve*unit)/clearY)
+ const fw=viewW*scale,fh=viewH*scale
+ const space=Math.max(0,h-reserve*unit-clearY*scale)
+ const top=Math.max(0,Math.min((h-fh)*.5,space))
+ field.style.width=fw+'px'
+ field.style.height=fh+'px'
+ field.style.left=(w-fw)/2+'px'
+ field.style.top=top+'px'
+ // Moving or turning the board cancels only the unfinished gesture.
+ if(drag){
+  const id=drag.pid
+  drag=null
+  if(game.hasPointerCapture?.(id))game.releasePointerCapture(id)
  }
- const box=field.getBoundingClientRect(), density=Math.min(2,window.devicePixelRatio||1)
+ hover=-1
+ if(wasVertical!==vertical){
+  bits=[]
+  if(ready)remount()
+ }
+ Reel.layout()
+ backdrop()
+ const density=Math.min(2,window.devicePixelRatio||1)
  const canvas=$('scene')
- pixel=Math.min(1.52,Math.max(.7,box.width*density/viewW))
- canvas.width=Math.round(viewW*pixel);canvas.height=Math.round(viewH*pixel)
+ pixel=lim(scale*density,.7,1.52)
+ const cw=Math.round(viewW*pixel),ch=Math.round(viewH*pixel)
+ if(canvas.width!==cw||canvas.height!==ch){canvas.width=cw;canvas.height=ch}
  ctx.setTransform(canvas.width/viewW,0,0,canvas.height/viewH,0,0)
  ctx.imageSmoothingQuality='high'
- aspect=lim((box.height/box.width)*viewW/viewH,.56,1.68)
- if(ready)draw()
+ aspect=1
+ if(ready){draw();Reel.repaint()}
 }
 function soundIcon(){
  $('sound').innerHTML=icon(g.muted?'silent':'speaker')
@@ -1529,7 +1593,7 @@ function pointerDown(e){
  const pt=point(e)
  const p=area?whichPlot(pt):null
  let enemy=null
- if(!slot&&g.phase==='play')enemy=enemies.find(e=>{const k=actor(e);return Math.hypot(k.x-pt.x,k.y-24-pt.y)<k.size*.63})
+ if(!slot&&!(p&&g.armed)&&g.phase==='play')enemy=enemies.find(e=>{const k=actor(e);return Math.hypot(k.x-pt.x,k.y-24-pt.y)<k.size*.63})
  const from=p?.id!=null?p:null
  drag={...pt,pid:e.pointerId,x0:pt.x,y0:pt.y,id:slot?g.tray[slot.dataset.slot]:from?.id??g.pick,from,p,slot:!!slot,enemy,moving:false}
  game.setPointerCapture?.(e.pointerId)
@@ -1724,12 +1788,13 @@ function setupStorePreview(){
 }
 function inputEvents(){
  setupStorePreview()
- window.addEventListener('resize',fit)
  window.addEventListener('pointerdown',()=>SFX.unlock(),{capture:true})
  game.addEventListener('pointerdown',pointerDown)
  game.addEventListener('pointermove',pointerMove)
  game.addEventListener('pointerup',pointerUp)
- game.addEventListener('pointercancel',()=>{drag=null;hover=-1})
+ const cancelled=e=>{if(drag?.pid===e.pointerId){drag=null;hover=-1}}
+ game.addEventListener('pointercancel',cancelled)
+ game.addEventListener('lostpointercapture',cancelled)
  game.addEventListener('contextmenu',e=>e.preventDefault())
  game.addEventListener('dragstart',e=>e.preventDefault())
  game.addEventListener('click',e=>{
@@ -1784,6 +1849,7 @@ function inputEvents(){
  })
  document.addEventListener('visibilitychange',()=>{
   drag=null;frameAt=0
+  if(!document.hidden)scheduleFit()
   if(document.hidden&&!modal&&g.phase==='play')showModal('pause')
   SFX.pause(document.hidden||modal==='pause'||$('toyRoom').open)
  })
@@ -1800,9 +1866,16 @@ function loop(now){
  requestAnimationFrame(loop)
 }
 async function init(){
+ // Subscribe before any asynchronous decoding. Safari may deliver viewport
+ // changes in several steps as the browser controls and safe areas settle.
+ window.addEventListener('resize',scheduleFit)
+ window.addEventListener('orientationchange',scheduleFit)
+ window.addEventListener('pageshow',scheduleFit)
+ window.visualViewport?.addEventListener('resize',scheduleFit)
+ if('ResizeObserver' in window)new ResizeObserver(scheduleFit).observe(game)
  fit()
  await Promise.all(['land','tallLand','toySheet','foeSheet','garden','glade','newToys','newFoes'].map(k=>$(k).decode()))
  readGame();Reel.init();remount()
- inputEvents();ready=true;draw();requestAnimationFrame(loop)
+ inputEvents();ready=true;fit();requestAnimationFrame(loop)
 }
 init()
