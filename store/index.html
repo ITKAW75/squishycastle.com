@@ -1,87 +1,84 @@
 <!doctype html>
 <html lang="en">
 <head>
-  <meta charset="utf-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-  <meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'self'; script-src 'self'; img-src 'self'; font-src 'self'; base-uri 'none'; form-action 'none'; connect-src 'none'">
-  <meta name="referrer" content="no-referrer">
-  <meta name="theme-color" content="#d7f5ff">
-  <title>Rosie • Squishy Castle store preview</title>
-  <meta name="description" content="See the idea for Rosie’s castle box and print her free Heart Sparks card. For grown-ups. No sales or reservations.">
-  <link rel="canonical" href="https://squishycastle.com/store/">
-  <meta property="og:title" content="Meet Rosie • Squishy Castle store preview">
-  <meta property="og:description" content="A first look at Rosie's toy design, castle box and free printable card.">
-  <meta property="og:type" content="website">
-  <meta property="og:url" content="https://squishycastle.com/store/">
-  <meta property="og:image" content="https://squishycastle.com/store/rosie.webp">
-  <meta property="og:image:alt" content="Concept art of Rosie, her castle box and Heart Sparks card">
-  <link rel="icon" type="image/webp" href="../favicon.webp">
-  <link rel="preload" href="../lilita.woff2" as="font" type="font/woff2" crossorigin>
-  <link rel="preload" href="../fredoka.woff2" as="font" type="font/woff2" crossorigin>
-  <link rel="stylesheet" href="preview.css">
-  <script defer src="preview.js"></script>
+ <meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+ <meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'self'; script-src 'self'; img-src 'self' data:; font-src 'self'; connect-src 'self' https://wgkhaaqfmxrmdfllslth.supabase.co; base-uri 'none'; form-action 'none'">
+ <meta name="referrer" content="no-referrer"><meta name="theme-color" content="#d9f4ff">
+ <title>Squishy Castle • The toy collection</title>
+ <meta name="description" content="See all 44 Squishy Castle toy concepts, try a squeeze and print free collector cards. Grown-ups can join the interest list. No payment needed.">
+ <link rel="canonical" href="https://squishycastle.com/store/">
+ <meta property="og:title" content="Squishy Castle • Meet the whole collection"><meta property="og:type" content="website">
+ <meta property="og:description" content="Discover 32 Castle Crew friends and 12 Lava League rivals. Choose your favorites and print their cards.">
+ <meta property="og:url" content="https://squishycastle.com/store/"><meta property="og:image" content="https://squishycastle.com/store/rosie.webp">
+ <link rel="icon" href="../favicon.webp"><link rel="preload" href="../lilita.woff2" as="font" type="font/woff2" crossorigin>
+ <link rel="preload" href="../fredoka.woff2" as="font" type="font/woff2" crossorigin>
+ <link rel="stylesheet" href="./collection.css"><script type="module" src="./collection.js"></script>
 </head>
 <body>
-  <svg class="symbols" aria-hidden="true"><defs>
-    <symbol id="arrow" viewBox="0 0 24 24"><path d="M11 4 3 12l8 8M4 12h17" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="3"/></symbol>
-    <symbol id="spark" viewBox="0 0 32 32"><path d="M16 1C19 13 19 13 31 16 19 19 19 19 16 31 13 19 13 19 1 16 13 13 13 13 16 1Z" fill="currentColor" stroke="currentColor" stroke-linejoin="round" stroke-width="2"/></symbol>
-    <symbol id="zoom" viewBox="0 0 26 26"><g fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round"><circle cx="10.6" cy="10.6" r="8.1"/><path d="m17 17 6 6M7.4 10.6H14M10.7 7.3V14"/></g></symbol>
-    <symbol id="down" viewBox="0 0 24 24"><path d="M12 3v12M7 10l5 5 5-5M3 16v4h18v-4" stroke="currentColor" stroke-width="2.7" stroke-linecap="round" stroke-linejoin="round" fill="none"/></symbol>
-  </defs></svg>
-  <header>
-    <img class="logo" src="../logo.webp" alt="Squishy Castle" width="174" height="89">
-    <div class="headline">Store preview<span>For grown-ups</span></div>
-    <a id="back" href="../"><svg aria-hidden="true"><use href="#arrow"/></svg><span>Back to castle</span></a>
-  </header>
-  <main>
-    <section class="focus" aria-labelledby="title">
-      <figure>
-        <div class="stage">
-          <img id="photo" src="rosie.webp" alt="Rosie in a castle window box, the same pink dumpling unboxed, and her Heart Sparks card." width="1536" height="1024" fetchpriority="high">
-          <button id="enlarge" aria-label="Enlarge picture" aria-haspopup="dialog" hidden><svg aria-hidden="true"><use href="#zoom"/></svg></button>
-        </div>
-        <div id="gallery" role="group" aria-label="Choose an illustration" hidden>
-          <button aria-pressed="true"><img src="rosie.webp" alt="">Full set</button>
-          <button aria-pressed="false"><img src="squeeze.webp" alt="An illustration of the pink foam compressing under a finger.">Squeeze</button>
-          <button aria-pressed="false"><img src="front.webp" alt="Card 001 shows Rosie sending Heart Sparks through the meadow.">Card front</button>
-          <button aria-pressed="false"><img src="back.webp" alt="Rosie and Glimmer make Glitter Hearts. A QR code leads to the game’s Playroom.">Card back</button>
-          <button aria-pressed="false"><img src="box.webp" alt="The back of Rosie's box shows her buddy pairing and space for future labeling.">Box back</button>
-        </div>
-        <figcaption aria-live="polite">Concept art. One Rosie is shown both in and out of her box.</figcaption>
-      </figure>
-      <div class="story">
-        <div class="number"><svg aria-hidden="true"><use href="#spark"/></svg> Collectible 001 <svg aria-hidden="true"><use href="#spark"/></svg></div>
-        <h1 id="title">Rosie</h1>
-        <p class="subtitle">The Glitter Dumpling</p>
-        <p>My daughter wanted an army of squishies, so I built her a game. Now we’re imagining what it would feel like to hold Rosie.</p>
-        <p>Picture a soft pink dumpling with a shimmery finish and a little twist on top. She’d slowly spring back after each squeeze. Her castle box would include one Heart Sparks card.</p>
-        <div class="status">
-          <h2>Design preview only</h2>
-          <p>We haven’t made or safety-tested the toy yet. We’re not taking signups, orders or payments.</p>
-        </div>
-        <a class="print" href="rosie-card.pdf" download="Rosie - Heart Sparks card and box art.pdf">
-          <svg aria-hidden="true"><use href="#down"/></svg>Free printable card <small>PDF</small>
-        </a>
-        <p class="paper">Fold the card and scan the back to visit the Playroom. The sheet also includes the artwork for the back of the box.</p>
-      </div>
-    </section>
-    <section class="plan" aria-labelledby="planTitle">
-      <h2 id="planTitle">How the first batch would work</h2>
-      <p>We’d aim to cover costs with no profit built into the price. The first batch could cost more because families would share the cost of the original mold and the first round of safety testing.</p>
-      <details>
-        <summary>What would families pay for?</summary>
-        <p>Before asking anyone to commit, we’d show the cost per set for the toy, card, packaging, testing, shipping, taxes and fees. We’d list setup costs separately and remove them from later batches once covered.</p>
-      </details>
-      <details>
-        <summary>When would the project go ahead?</summary>
-        <p>We’re looking for a partner to fund development, make the toys and ship them directly. The proposed first run is 1,000 sets. We’d confirm safety requirements, costs, delivery timing and refund terms before opening reservations. No one would be charged before the goal is met.</p>
-      </details>
-      <p class="stamp">Updated <time datetime="2026-12-19">December 19, 2026</time> <span>•</span> Everything in the game stays free.</p>
-    </section>
-  </main>
-  <dialog id="lightbox" aria-label="Full-size concept illustration">
-    <img alt="" id="full">
-    <button type="button" id="dismiss" aria-label="Close picture" autofocus>×</button>
-  </dialog>
-</body>
-</html>
+<svg width="0" height="0" class="symbols" aria-hidden="true"><defs>
+ <symbol id="heart" viewBox="0 0 24 24"><path fill="currentColor" d="M12 21C-7 10 3-3 12 6 21-3 31 10 12 21Z"/></symbol>
+ <symbol id="arrow" viewBox="0 0 24 24"><path d="m15 5-7 7 7 7" fill="none" stroke="currentColor" stroke-width="3.2" stroke-linejoin="round" stroke-linecap="round"/></symbol>
+ <symbol id="spark" viewBox="0 0 32 32"><path d="M16 0Q17 15 32 16 17 17 16 32 15 17 0 16 15 15 16 0" fill="currentColor"/></symbol>
+ <symbol id="download" viewBox="0 0 24 24"><path d="M12 3v12m-5-5 5 5 5-5M3 16v4h18v-4" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"/></symbol>
+ <symbol id="zoom" viewBox="0 0 24 24"><g stroke="currentColor" stroke-width="2.5" fill="none" stroke-linecap="round"><circle cx="10" cy="10" r="7.5"/><path d="m16 16 6 6M7 10h6m-3-3v6"/></g></symbol>
+ <symbol id="glass" viewBox="0 0 24 24"><g stroke="currentColor" stroke-width="2.5" fill="none" stroke-linecap="round"><circle cx="10" cy="10" r="7.5"/><path d="m16 16 6 6"/></g></symbol>
+</defs></svg>
+<header><a class="brand" href="../"><img src="../logo.webp" width="152" height="78" alt="Squishy Castle home"></a>
+ <div class="heading">Toy collection<small>For grown-ups</small></div>
+ <a id="back" class="soft" href="../"><svg><use href="#arrow"/></svg><span>Back to castle</span></a>
+ <button class="mylist plum"><svg><use href="#heart"/></svg>My list <b class="count">0</b></button>
+</header>
+<main>
+ <div class="progress">
+  <div class="pgroup"><span class="picon"><svg><use href="#heart"/></svg></span><div><b id="counter">1,000 grown-ups</b><span id="goal">Our first collection goal</span></div></div>
+  <progress max="1000" aria-label="Grown-ups interested out of 1000"></progress>
+  <span class="goalcopy">Help choose what we make first. Joining is free.</span><a class="learn" href="#how">How it works</a>
+ </div>
+ <noscript>Please turn on JavaScript to see every illustration and build your list.</noscript>
+ <section class="focus" id="preview" aria-labelledby="title">
+  <figure>
+   <div class="stage">
+    <img id="photo" src="rosie.webp" alt="Rosie, her castle box and Heart Sparks card" width="1536" height="1024" fetchpriority="high">
+    <button id="squeeze" hidden aria-label="Press and hold to squeeze"><canvas width="800" height="800"></canvas><span>Squeeze me!</span></button>
+    <button class="circle" id="enlarge" aria-label="Enlarge picture" aria-haspopup="dialog"><svg><use href="#zoom"/></svg></button>
+   </div>
+   <div id="gallery" role="group" aria-label="Choose a view"></div>
+   <figcaption>Concept art. One squishy shown in and out of the box.</figcaption>
+  </figure>
+  <div class="story">
+   <div class="row"><span id="badge">Castle Crew · 001</span><div class="arrows"><button id="prev" class="circle" aria-label="Previous character"><svg><use href="#arrow"/></svg></button><button id="next" class="circle" aria-label="Next character"><svg class="flip"><use href="#arrow"/></svg></button></div></div>
+   <h1 id="title" aria-live="polite">Rosie</h1><h2 id="subtitle">Glitter Dumpling</h2>
+   <p id="story"></p><p id="inbox"></p>
+   <div class="actions" id="actions"></div>
+   <a class="allpick" href="#collection">Explore all 44 <svg class="down"><use href="#arrow"/></svg></a>
+   <a id="paper" class="download" href="rosie-card.pdf" download><svg><use href="#download"/></svg>Print free card <small>PDF</small></a>
+  </div>
+ </section>
+ <section id="collection" aria-labelledby="choose">
+  <div class="sectiontitle"><h2 id="choose">Meet the whole collection</h2><a class="download" href="cards/deck.pdf" download="Squishy Castle - 44 cards.pdf"><svg><use href="#download"/></svg>Print all 44 cards</a></div>
+  <div class="controls"><div id="filter" role="group" aria-label="Collection"><button data-filter="all" aria-pressed="true">All <small>44</small></button><button data-filter="friend" aria-pressed="false">Castle Crew <small>32</small></button><button data-filter="foe" aria-pressed="false">Lava League <small>12</small></button></div>
+   <label class="search"><svg><use href="#glass"/></svg><input id="find" type="search" placeholder="Find a squishy" aria-label="Find a squishy" maxlength="50" autocomplete="off"></label></div>
+  <div id="grid"></div><p id="nohit" hidden>No match yet. <button id="clear">Show all 44</button></p>
+ </section>
+ <section id="how">
+  <h2>How the first collection works</h2><p>My daughter wanted an army of squishies, so I made her a game. Now we’re finding out which characters families would like to hold in their hands.</p>
+  <div class="steps">
+   <div><b>1</b><h3>Pick your favorites</h3><p>Choose characters and quantities. A grown-up can join for free. There’s no order or payment today.</p></div>
+   <div><b>2</b><h3>Help us reach 1,000</h3><p>Each email counts once. Quantities help us decide which designs to make. These are concepts. Production and safety testing are still ahead, and a release isn’t guaranteed.</p></div>
+   <div><b>3</b><h3>First in line</h3><p>If a design goes ahead, we’ll email its price and payment link in signup order for that design. Earlier signups get first chance and fulfillment priority on paid orders, while supplies last.</p></div>
+  </div>
+  <details><summary>How much would a squishy cost?</summary><p>We’re aiming to keep prices low. We’ll share costs for setup, testing, packaging and delivery before any purchase. You can decide then. Everything in the game stays free.</p></details>
+  <details><summary>Can I change my list later?</summary><p>Save the private link after signup. Use it to change quantities, add designs or withdraw. You keep your place for designs you keep. Newly added designs get a new place. For help, email <a href="mailto:support@SquishyCastle.com">support@SquishyCastle.com</a>.</p></details>
+ </section>
+ <footer><a href="../">Squishy Castle</a><a href="grown-ups/privacy.html">Privacy &amp; contact</a><a href="#preview">Back to top ↑</a></footer>
+</main>
+<button class="dock plum mylist" hidden><svg><use href="#heart"/></svg>Review my list <b class="count"></b></button>
+<div id="announce" role="status" class="sr"></div>
+<dialog id="lightbox" aria-label="Full-size illustration"><img alt="" id="full"><button id="dismiss" class="circle" autofocus aria-label="Close picture">×</button></dialog>
+<dialog id="drawer" aria-labelledby="drawerTitle">
+ <div class="dhead"><h2 id="drawerTitle">My list</h2><button class="circle" id="close" aria-label="Close list" autofocus>×</button></div>
+ <div class="dscroll"><div id="picked"></div><p id="empty">Choose a squishy to start your list. Tap its picture to see the box, squeeze and card.</p></div>
+ <div class="dfoot"><p class="totals"></p><p>This is a free interest list for grown-ups. No charge or commitment. We may make only some designs.</p>
+ <a class="pink" id="signup" rel="noopener noreferrer" href="grown-ups/">Join the interest list</a>
+ <button id="keep">Keep browsing</button></div>
+</dialog></body></html>

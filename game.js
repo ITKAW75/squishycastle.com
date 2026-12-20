@@ -1688,7 +1688,7 @@ function setupStorePreview(){
   if(!viewer.open||$('storeFrame'))return
   const frame=document.createElement('iframe')
   frame.id='storeFrame'
-  frame.title='Rosie toy preview'
+  frame.title='Squishy Castle toy collection'
   frame.src='../store/'
   frame.referrerPolicy='no-referrer'
   frame.hidden=true

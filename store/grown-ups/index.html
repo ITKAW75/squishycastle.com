@@ -1,0 +1,61 @@
+<!doctype html>
+<html lang="en"><head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="robots" content="noindex,nofollow"><meta name="referrer" content="no-referrer">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self'; img-src 'self'; style-src 'self'; connect-src https://wgkhaaqfmxrmdfllslth.supabase.co; base-uri 'none'; form-action 'none'">
+<link rel="stylesheet" href="adult.css"><link rel="icon" href="../../favicon.webp">
+<title>Interest list for adults • Squishy Castle</title><script type="module" src="list.js"></script></head>
+<body>
+<header><strong>Squishy Castle</strong><a href="../#collection">← Back to collection</a></header>
+<main>
+<div class="label">For adults only</div>
+<noscript>Turn on JavaScript to use the interest list.</noscript>
+<section id="gate" hidden>
+<h1>Family interest list</h1>
+<p>Only a parent or another adult may share contact details here. Please hand the screen to a grown-up before continuing.</p>
+<form id="check" autocomplete="off" method="post">
+<label for="year">Your birth year</label>
+<input id="year" type="text" inputmode="numeric" maxlength="4" pattern="[0-9]{4}" required aria-describedby="discard" placeholder="YYYY">
+<p class="small" id="discard">This check happens on your device. Your birth year is discarded.</p>
+<button>Continue</button></form>
+</section>
+<section id="blocked" hidden><h1>Back to the castle</h1><p>The interest list is for adults. You can keep enjoying the collection without signing up.</p><a href="../#collection">See the collection</a></section>
+<section id="editor" hidden>
+<h1 id="title">Join the interest list</h1>
+<p id="intro">Let us know which toys you’d consider buying. Joining is free and you can change your mind. No payment or order today.</p>
+<div class="note">Our goal is <b>1,000 interested adults</b>. Production isn’t guaranteed. If a design launches, we’ll email the price and payment link in signup order for that design. Earlier signups get first chance to buy and priority for paid orders, while supplies last.</div>
+<h2>Your choices <span id="units" aria-live="polite"></span></h2>
+<div id="rows"></div>
+<div class="addrow"><select id="which" aria-label="Choose another design"></select><button id="add" class="light">Add</button></div>
+<p class="small">Changing quantities keeps your place. A new or re-added design gets a new place in line.</p>
+<form id="join" method="post">
+<div id="contact">
+<h2>Your contact details</h2>
+<p>Use your own information. Please leave out children’s names and details.</p>
+<label for="person">Adult name</label><input id="person" autocomplete="name" maxlength="80" required>
+<label for="email">Email address</label><input type="email" id="email" autocomplete="email" maxlength="254" required>
+<label for="phone">Phone number <span>Optional</span></label><input type="tel" id="phone" autocomplete="tel" maxlength="27">
+<label class="check" id="voiceRow" hidden><input type="checkbox" id="voice">You may call me about these releases. No texts. To skip calls, leave the phone number blank.</label>
+<div class="trap" aria-hidden="true"><label for="website">Leave blank</label><input tabindex="-1" autocomplete="off" id="website"></div>
+</div>
+<label class="check"><input id="adult" type="checkbox" required><span>I’m 18 or older. This is my list and I agree to receive emails about my selected releases, including any payment links.</span></label>
+<p class="small">One signup per email. Your entry expires one year after signup. Save the private link on the next screen to edit or delete it. <a href="privacy.html" target="_blank" rel="noopener">Privacy details</a></p>
+<button id="save">Join for free</button>
+</form>
+<button id="leave" class="danger" hidden>Leave the list</button>
+<div id="ask" hidden><p>Delete your contact details and selections? You’ll lose your place for every design.</p><button id="remove" class="danger">Yes, delete my signup</button> <button id="cancel" class="light">Cancel</button></div>
+</section>
+<section id="thanks" hidden>
+<h1 id="result">You’re on the list</h1>
+<p>No payment is due. If a design goes ahead, we’ll email you when it’s your turn to buy.</p>
+<div class="note" id="summary"></div>
+<h2>Save your private link</h2>
+<p>Keep this link somewhere safe. Anyone with it can change your list or remove your signup. Your contact details stay hidden.</p>
+<input type="text" readonly id="link" aria-label="Private management link" autocomplete="off">
+<div class="buttons"><button id="copy">Copy private link</button><button class="light" id="edit">Edit my list</button></div>
+<p class="small" id="expiry"></p>
+<a href="../">Return to the collection</a>
+</section>
+<section id="gone" hidden><h1>You’ve left the list</h1><p>Your signup and selections have been deleted. You won’t receive release updates from this list.</p><a href="../">Return to the collection</a></section>
+<div role="status" tabindex="-1" id="status"></div></main>
+<footer>Questions or changes? <a href="mailto:support@SquishyCastle.com">support@SquishyCastle.com</a> <a href="privacy.html">Privacy &amp; contact</a></footer></body></html>
