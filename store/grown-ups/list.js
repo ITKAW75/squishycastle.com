@@ -121,6 +121,7 @@ $('join').onsubmit=e=>{
   const saved=await request(data)
   $('join').reset()
   $('result').textContent=manage?'Changes saved':'You’re on the list'
+  if($('receipt'))$('receipt').hidden=manage
   manage=true
   picks=new Map(saved.items.map(it=>[it.id,it.qty]))
   $('summary').textContent=Array.from(picks,([id,q])=>catalog[id-1].name+' × '+q).join('  ·  ')
