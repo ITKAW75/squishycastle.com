@@ -25,6 +25,7 @@
 
 
 <link rel="icon" type="image/webp" href="../favicon.webp">
+<link rel="preload" as="image" href="./glove-grip.png" media="(any-pointer:fine)">
 <style>@font-face{font-family:Lilita;src:url(../lilita.woff2)}
 @font-face{font-family:Fredoka;src:url(../fredoka.woff2);font-weight:600}
 *{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
@@ -311,6 +312,12 @@ body.vertical:not(.portrait) #game.battle #dock{bottom:22rem}
 @media(max-height:330px){#panel.pause .story{margin-block:11rem 2rem}#panel.pause .wideLine{font-size:max(10px,29rem)}#panel.pause .actionRow button{margin-top:14rem}#panel.pause{padding-block:16rem}}
 
 
+/* Keep the system cursor and all touch hit areas. Only change the mouse artwork. */
+@media (any-pointer:fine) and (forced-colors:none){
+ #screen,#game,#game button:enabled,#game #banner{cursor:url(./glove-point.png) 9 64,pointer}
+ #game .pick:enabled,#game .spot.occupied{cursor:url(./glove-open.png) 9 73,grab}
+ #game.gripping,#game.gripping *,#game.gripping :is(button,#banner){cursor:url(./glove-grip.png) 9 77,grabbing}
+}
 </style>
 <!-- Copyright (c) 2011 Juan Montoreano (juan@remolacha.biz), with Reserved Font Names "Lilita One"
 
@@ -627,5 +634,5 @@ OTHER DEALINGS IN THE FONT SOFTWARE.
  <div class="handoff"><h2>For grown-ups</h2><p>Progress saves on this device. Leave during a wave and you’ll restart that wave with your team. For a quiet break, pause or use the speaker button.</p><p>Open the star book to try the Playroom. The castle waits for you.</p><button type="button" data-do="stay" autofocus>Back to pause</button></div>
 </dialog>
 <script src="../audio.js?v=5f912cc6a7e5"></script>
-<script src="../game.js?v=92733aeebf05"></script>
+<script src="../game.js?v=5e7fd782c1e4"></script>
 </body></html>
