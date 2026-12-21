@@ -1,7 +1,7 @@
 import {toys} from './toys.js'
 import {makeModel} from './soft.js'
 import {makeMagic, makeSounds, stamp} from './magic.js?v=6f5fd0644a89'
-import {makeGarden} from './garden.js?v=2450533e3ca4'
+import {makeGarden} from './garden.js?v=77a5e0ac732d'
 
 const asset = path => new URL(path,import.meta.url).href
 const icons = {
@@ -39,7 +39,7 @@ class SquishyPlayroom extends HTMLElement {
     const root=this.shadowRoot
     const $=selector=>root.querySelector(selector)
     root.innerHTML=`
-      <link rel="stylesheet" href="${asset('room.css?v=cd9773c1eb83')}">
+      <link rel="stylesheet" href="${asset('room.css?v=16f87f792c0b')}">
       <link rel="stylesheet" href="${asset('garden.css?v=82a5c1110e00')}">
       <div class="room ${inGame?'in-game':''}" style="visibility:hidden">
         <div class="sky" aria-hidden="true"></div><div class="clouds" aria-hidden="true"></div>
@@ -91,15 +91,20 @@ class SquishyPlayroom extends HTMLElement {
     const garden=makeGarden($('.room'),{
       collected,icon,magic,sounds,unlockSound,reduced,
       muted:()=>muted,toggleSound:()=>$('.sound').click(),
-      onBack:()=>{refreshSize();$('.garden-enter').focus({preventScroll:true})}
+      onBack:()=>{
+        if(!inGame && location.hash==='#garden')history.replaceState(history.state,'',location.pathname+location.search)
+        refreshSize();$('.garden-enter').focus({preventScroll:true})
+      }
     })
-    $('.garden-enter').onclick=()=>{
+    function enterGarden(gesture){
       updateCollection()
       cancelAnimationFrame(frame);frame=0;press=null;release=0
       q=v=tilt=bounce=vy=0
-      magic.clear();unlockSound()
+      magic.clear()
+      if(gesture)unlockSound()
       garden.open(collected(selected)?selected.id:0)
     }
+    $('.garden-enter').onclick=()=>enterGarden(true)
     inGame?.addEventListener('cancel',e=>{
       if(garden.active){e.preventDefault();garden.close()}
     })
@@ -304,6 +309,7 @@ class SquishyPlayroom extends HTMLElement {
     }else{
       const requested=location.hash.slice(1).toLowerCase()
       this.open(toys.find(t=>t.name.toLowerCase()===requested)?.id??0)
+      if(requested==='garden')enterGarden(false)
       // A direct visit has no earlier game gesture to start Web Audio.
       const startMusic=()=>{if(!muted&&!document.hidden)music?.unlock()}
       window.addEventListener('pointerdown',startMusic,{capture:true})

@@ -155,11 +155,13 @@ function readGame(){
 function save(){
  try{localStorage.setItem(SAVE,JSON.stringify({version:2,rosters,wave:g.wave,cleared:g.cleared,board:plots.map(p=>p.id),muted:g.muted,help:g.help,tray:g.tray,pick:g.pick}))}catch{}
 }
+// Portrait rearranges the lawn. A hint must use the same range as the bonus.
+function inPairRange(p,q){return dist(p,q)<=(stage?304:286)}
 function linkUp(){
  links=[]
  plots.forEach(p=>{p.bond=null;p.twin=false})
  for(const p of plots)if(p.id!==null)for(const q of plots){
-  if(q.i<=p.i||q.id===null||dist(p,q)>(stage?304:286))continue
+  if(q.i<=p.i||q.id===null||!inPairRange(p,q))continue
   if(p.id===q.id){p.twin=q.twin=true;continue}
   const match=buddy(p.id)
   if(q.id===match.id){
@@ -729,13 +731,32 @@ function shadow(x,y,r,amount=.33){
  sh.addColorStop(1,'rgba(64,40,33,0)')
  disk(0,0,r,sh);ctx.restore()
 }
-function drawPad(p,over){
+function buddyHeart(x,y,r){
+ heart(x,y+2,r+4,'#ad417d')
+ heart(x,y,r+4,'#fffdf9')
+ heart(x,y,r,'#ff558c')
+ shine(x-r*.46,y-r*.49,r*.24,'#fff')
+}
+function drawPad(p,over,pair){
  const {x,y}=actor(p)
  const pulse=.5+.5*sin(fxTime*2.55+p.i*.54)
  const s=(over?1.15:1)*(vertical?1.1:1)
  ctx.save();ctx.translate(x,y-6);ctx.scale(s*Math.sqrt(aspect),s/Math.sqrt(aspect))
  const glowUp=over||drag||g.armed
- const pairHere=(g.armed||drag?.moving)&&plots.some(q=>q!==drag?.from&&q.id===buddy(drag?.id??g.pick).id&&dist(p,q)<=(stage?304:286))
+ if(pair){
+  // Use both friends' colors and the same heart as their buddy on the lawn.
+  const left=toys[pair.a].color,right=toys[pair.b].color
+  const rim=ctx.createLinearGradient(-45,0,45,0)
+  rim.addColorStop(0,left);rim.addColorStop(1,right)
+  glow(-30,-6,85,left,.68+pulse*.23);glow(30,-6,85,right,.68+pulse*.23)
+  oval(0,6,73,36,'#86327582')
+  oval(0,0,73,36,'#fffdf1');oval(0,0,68,31,rim)
+  oval(0,0,55,22,over?'#fff9b1':'#fff9ed')
+  line('#cd3677',11,-17,0,17,0);line('#cd3677',11,0,-16,0,16)
+  buddyHeart(48,-28-pulse*5,19)
+  shine(-52,-24,11+pulse*4,'#fff');shine(36,23,10-pulse*4,'#fff')
+  ctx.restore();return
+ }
  if(glowUp)glow(0,-3,77,'#fffcb2',.58+pulse*.25)
  oval(0,6,65,29,'#5787235e')
  oval(0,0,64,30,over?'#ffe08b':'#a0d64a')
@@ -750,10 +771,9 @@ function drawPad(p,over){
   line(c,11,-17,cy,17,cy);line(c,11,0,cy-16,0,cy+16)
  }
  if(glowUp){shine(-52,6,6+pulse*3,'#fff');shine(50,-21,11-pulse*4,'#fff')}
- if(pairHere){heart(46,-26,15,'#fff');heart(46,-26,12,'#ff6998');shine(41,-31,4,'#fff')}
  ctx.restore()
 }
-function drawToy(p,over){
+function drawToy(p,over,partner){
  const {x,y,id,i}=actor(p),t=toys[id]
  const an=fxTime*2.65+i*1.96
  const held=drag?.from===p&&!drag.moving
@@ -762,6 +782,7 @@ function drawToy(p,over){
  const lifted=over&&!drag?5:0
  const h=y-lifted-3
  const factor=(stage?(vertical?123:116):vertical?139:(i>=4?141:134))/Math.sqrt(aspect)*(over?1.055:1)*(p.twin?1.045:1)
+ if(partner)glow(x,y-75,118,'#fff8c1',.85)
  shadow(x+4,y-1,factor*.65,.44)
  if(p.bond||p.cheer>0||over){
   const c=p.bond?.color||t.color
@@ -776,6 +797,7 @@ function drawToy(p,over){
  if(drag?.from===p&&drag.moving)ctx.globalAlpha=.4
  sprite(ctx,'toys',id,x,h,factor,(1+press-bounce)*aspect,1-press+bounce,.028*sin(an*.74))
  ctx.globalAlpha=1
+ if(partner)buddyHeart(x+factor*.42,h-factor*.78-sin(fxTime*3)*4,19)
  if(p.stuck>0){bubble(x,h-52,78,'#c095fa');return}
  for(let j=0;j<(p.bond?6:3);j++){
   const phase=an*.79+j*2.3
@@ -787,10 +809,11 @@ function drawToy(p,over){
   shine(px,py,radius,'#fff',.05*sin(phase))
  }
 }
-function drawBond({p,q,b}){
+function drawBond({p,q,b},preview=false){
  p=actor(p);q=actor(q)
- const y1=p.y-38,y2=q.y-38
+ const y1=p.y-(preview&&p.id==null?6:38),y2=q.y-38
  ctx.save()
+ if(preview){ctx.setLineDash([12,16]);ctx.lineCap='round';ctx.lineDashOffset=fxTime*22}
  ctx.shadowBlur=10*pixel;ctx.shadowColor=b.color
  for(let k=0;k<2;k++){
   ctx.beginPath();ctx.moveTo(p.x,y1)
@@ -949,25 +972,28 @@ function draw(){
  fxTime=age*motion
  ctx.clearRect(-margin,0,viewW+2*margin,viewH);scenery()
  const nearest=drag?.moving?drag.target?.i:hover
- if(g.armed||drag?.moving){
-  const id=drag?.id??g.pick
-  const pair=buddy(id).id
-  for(const p of plots)if(p.id===pair){
-   const k=.5+.5*sin(fxTime*4),a=actor(p)
-   glow(a.x,a.y-75,118,'#fff8c1',.85)
-   heart(a.x,a.y-154-k*8,15,'#ff77a1')
+ const pair=drag?.moving?buddy(drag.id):g.armed?buddy(g.pick):null
+ const pals=pair&&plots.filter(p=>p.id===pair.id)
+ const target=plots[nearest]
+ if(pals&&target&&target!==drag?.from){
+  // Preview one intended drop, never a web of lines across all open spots.
+  for(const q of pals){
+   if(target!==q&&inPairRange(target,q))drawBond({p:target,q,b:pair.b},true)
   }
  }
- for(let p of plots)if(p.id==null)drawPad(p,nearest===p.i)
+ for(const p of plots)if(p.id==null){
+  const match=pals?.some(q=>inPairRange(p,q))
+  drawPad(p,nearest===p.i,match?pair.b:null)
+ }
  for(let l of links)drawBond(l)
- for(let p of plots.slice(0,4))if(p.id!=null)drawToy(p,nearest===p.i)
+ for(let p of plots.slice(0,4))if(p.id!=null)drawToy(p,nearest===p.i,p.id===pair?.id)
  if(g.phase==='ready'){
   for(let i=initialCount()-1;i>=0;i--){
    const x=queueX(i)-(stage===1&&i===0?180:0),id=foeAt(waves[g.wave][0][i])
    drawEnemy({x,y:road(x),id,lane:laneFor(i),n:i,size:species[id][2]},true)
   }
  }else for(let e of enemies)drawEnemy(e)
- for(let p of plots.slice(4))if(p.id!=null)drawToy(p,nearest===p.i)
+ for(let p of plots.slice(4))if(p.id!=null)drawToy(p,nearest===p.i,p.id===pair?.id)
  effects()
  for(const s of shots)projectile(s)
  callout()
@@ -1337,8 +1363,10 @@ function fit(){
  const wasVertical=vertical
  vertical=h>w
  viewW=vertical?H:W;viewH=vertical?W:H
- const phone=vertical&&w/h<.69
- const unit=vertical?(phone?Math.min(w/1090,h/1635):Math.min(w/1370,h/1080)):Math.min(w/W,h/H)
+ // Keep the two-row tray when a narrow phone loses height to browser bars.
+ // On almost square screens keep controls at least as large as the tablet UI.
+ const phone=vertical&&(w<=540||w/h<.69)
+ const unit=vertical?(phone?lim(h/1635,w/1370,w/1090):w/1370):Math.min(w/W,h/H)
  document.documentElement.style.fontSize=unit+'px'
  document.body.classList.toggle('vertical',vertical)
  document.body.classList.toggle('portrait',phone)
@@ -1416,10 +1444,12 @@ function renderTray(){
  paintToys(tray)
  if(focus!==undefined)tray.children[focus]?.focus({preventScroll:true})
  $('count').textContent=g.unlocked.length+' / '+toys.length
+ const pair=g.armed?buddy(g.pick):null
  for(const p of plots){
   const spot=$('spots').children[p.i]
   spot.classList.toggle('occupied',p.id!=null)
-  spot.setAttribute('aria-label',(p.id==null?'Place '+toys[g.pick].name:'Squish '+toys[p.id].name+(g.armed?' or place '+toys[g.pick].name:''))+' at spot '+(p.i+1))
+  const paired=pair&&p.id==null&&plots.some(q=>q.id===pair.id&&inPairRange(p,q))
+  spot.setAttribute('aria-label',(p.id==null?'Place '+toys[g.pick].name:'Squish '+toys[p.id].name+(g.armed?' or place '+toys[g.pick].name:''))+' at spot '+(p.i+1)+(paired?' for '+pair.b.name+' with '+toys[pair.id].name:''))
  }
 }
 function choose(id,makeNoise=true){
@@ -1460,10 +1490,16 @@ function dropTarget(d,e){
 }
 // Capture belongs to the board even when choosing a toy rebuilds the tray.
 // Release the glove with the gesture, including on resize and interruptions.
-function clearDrag(){
+function clearDrag(dropped=false){
  if(drag){
   game.classList.remove('gripping')
   tray.classList.remove('returning')
+  // A moving tray toy is temporarily armed for preview. Only a deliberate
+  // tap can leave it armed for a later placement or replacement.
+  if(drag.moving&&g.armed){
+   g.armed=false
+   if(!dropped)renderTray()
+  }
  }
  setHover()
  drag=null
@@ -1503,9 +1539,9 @@ function pointerMove(e){
 function pointerUp(e){
  if(!drag||e.pointerId!==drag.pid||modal)return
  const d=drag,pt=point(e)
- clearDrag()
+ const target=d.moving&&dropTarget(Object.assign(d,pt),e)
+ clearDrag(!!target)
  if(d.moving){
-  const target=dropTarget(Object.assign(d,pt),e)
   if(target===tray){
    d.from.id=null;linkUp();SFX.pop();renderTray();save()
   }else if(target)plant(target,d.id,d.from)
@@ -1532,7 +1568,7 @@ async function openPlayroom(){
  if(dialog.open||trigger.disabled)return
  trigger.disabled=true
  try {
-  await import('./playroom/room.js?v=78b1fffd3b63')
+  await import('./playroom/room.js?v=5b5f6454be9d')
   if(modal!=='book'||!trigger.isConnected)return
   dialog.onclose=()=>{
    SFX.playroom(false)
