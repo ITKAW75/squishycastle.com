@@ -10,6 +10,9 @@
     <p>Meet 32 squishies and mix their magic to protect the castle. Visit the Playroom to squeeze each friend and see its special effects. Play offline on your computer. Progress stays on this device.</p>
   </description>
   <releases>
+    <release version="1.1.1" date="2026-12-21">
+      <description><p>See which spaces make buddy pairs. Improvements to toy placement, magic pearl feeding and controls on small screens.</p></description>
+    </release>
     <release version="1.1.0" date="2026-12-21">
       <description><p>Place your collected friends in Squishy Garden, feed them magic pearls and discover their pair effects. Includes improved pointer and castle path rendering.</p></description>
     </release>

@@ -360,29 +360,47 @@ export function makeGarden(room,{collected,icon,magic,sounds,unlockSound,reduced
       else if(slots[i]!==null)squeeze(i)
       else if(!feeding){
         setFold(false)
-        chosen=available[page*perPage].id
         live.textContent='Choose a friend from the tray'
       }
     }
     sync()
   }
-  function destination(x,y){
-    if(!pointer)return null
+  // On short screens the buttons' generous hit areas overlap. Resolve by
+  // center, so the last button drawn (or one still bouncing) doesn't win.
+  function closestPlot(x,y){
+    const {left,top}=stage.getBoundingClientRect()
+    let index=0,best=Infinity
+    positions.forEach(([cx,cy],i)=>{
+      const d=(x-left-cx)**2+(y-top-cy)**2
+      if(d<best){best=d;index=i}
+    })
+    return {control:buttons[index],index,distance:best}
+  }
+  function hitAt(x,y){
     const root=room.getRootNode()
     const el=root.elementFromPoint?root.elementFromPoint(x,y):Array.from(
       view.querySelectorAll('button,.garden-tray')).find(b=>{
         const r=b.getBoundingClientRect()
         return r.width&&x>=r.left&&x<r.right&&y>=r.top&&y<r.bottom
       })
-    if(el?.closest('.garden-dock')){
-      if(pointer.from!==null&&el.closest('.garden-tray,.garden-fold'))return 'home'
-      return null
+    if(!el||!view.contains(el))return {}
+    return el.closest('[data-plot]')?closestPlot(x,y):{control:el.closest('button,.garden-tray')}
+  }
+  // A child can aim with either the finger or the visible item above it.
+  // If both touch different friends, preview and drop on the closer center.
+  function destination(e,p,hand=hitAt(e.clientX,e.clientY)){
+    const x=e.clientX,y=e.clientY
+    const gx=clamp(x,unit*.4,innerWidth-unit*.4)
+    const gy=clamp(y-(e.pointerType==='touch'?unit*.57:unit*.28),unit*.45,innerHeight-unit*.5)
+    let aim=null
+    if(p.from!==null&&hand.control?.closest('.garden-tray,.garden-fold'))aim='home'
+    else if(x>=0&&x<innerWidth&&y>=0&&y<innerHeight){
+      const item=hitAt(gx,gy)
+      const valid=hit=>hit.index!==undefined&&(!p.food||slots[hit.index]!==null)
+      if(valid(hand))aim=hand.index
+      if(valid(item)&&(aim===null||item.distance<hand.distance))aim=item.index
     }
-    if(!el||!view.contains(el)||el.closest('.garden-head'))return null
-    const target=el.closest('[data-plot]')
-    const i=target?Number(target.dataset.plot):null
-    if(i===null||pointer.food&&slots[i]===null)return null
-    return i
+    return {gx,gy,aim}
   }
   function cancel(){
     if(pointer){
@@ -396,8 +414,9 @@ export function makeGarden(room,{collected,icon,magic,sounds,unlockSound,reduced
   const source='[data-plot],[data-pick],.pearls'
   view.addEventListener('pointerdown',e=>{
     if(pointer||!e.isPrimary||e.button!==0)return
-    const control=e.target.closest(source)
+    let control=e.target.closest(source)
     if(!control)return
+    if(control.hasAttribute('data-plot'))control=closestPlot(e.clientX,e.clientY).control
     e.preventDefault();unlockSound()
     const d=control.dataset,i=d.plot===undefined?null:+d.plot
     const from=i!==null&&slots[i]!==null?i:null
@@ -417,6 +436,7 @@ export function makeGarden(room,{collected,icon,magic,sounds,unlockSound,reduced
     const x=e.clientX,y=e.clientY
     if(!p.moving){
       if(Math.hypot(x-p.x,y-p.y)<(e.pointerType==='touch'?10:6))return
+      if(hitAt(x,y).control===p.control)return
       p.moving=true
       if(!p.canCarry)return
       p.control.classList.remove('pressed')
@@ -427,9 +447,9 @@ export function makeGarden(room,{collected,icon,magic,sounds,unlockSound,reduced
       else face(ghost,p.id)
     }
     if(!p.canCarry)return
-    ghost.style.left=clamp(x,unit*.4,innerWidth-unit*.4)+'px'
-    ghost.style.top=clamp(y-(e.pointerType==='touch'?unit*.57:unit*.28),unit*.45,innerHeight-unit*.5)+'px'
-    const aim=destination(x,y)
+    const {gx,gy,aim}=destination(e,p)
+    ghost.style.left=gx+'px'
+    ghost.style.top=gy+'px'
     if(aim!==p.aim){
       p.aim=aim
       view.classList.toggle('returning',aim==='home')
@@ -439,11 +459,14 @@ export function makeGarden(room,{collected,icon,magic,sounds,unlockSound,reduced
   view.addEventListener('pointerup',e=>{
     const p=pointer
     if(!p||e.pointerId!==p.pid)return
-    const target=destination(e.clientX,e.clientY)
+    const hand=hitAt(e.clientX,e.clientY)
+    const same=hand.control===p.control
+    const target=p.moving&&p.canCarry?destination(e,p,hand).aim:null
     cancel()
     if(!p.moving){
-      if(Math.hypot(e.clientX-p.x,e.clientY-p.y)<16)action(p.control)
-    }else if(p.canCarry&&target!==null){
+      if(same||Math.hypot(e.clientX-p.x,e.clientY-p.y)<16)action(p.control)
+    }else if(same&&hand.index!==undefined&&target===p.from)action(p.control)
+    else if(target!==null){
       if(target==='home')remove(p.from)
       else if(p.food){feeding=false;chosen=null;sync();squeeze(target,true)}
       else place(target,p.id,p.from)

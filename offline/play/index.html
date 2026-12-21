@@ -312,6 +312,33 @@ body.vertical:not(.portrait) #game.battle #dock{bottom:22rem}
 @media(max-height:420px){#panel.pause [data-do=fullscreen]{min-height:34px}#panel.pause .pauseExtras{margin-top:7px}}
 @media(max-height:330px){#panel.pause .story{margin-block:11rem 2rem}#panel.pause .wideLine{font-size:max(10px,29rem)}#panel.pause .actionRow button{margin-top:14rem}#panel.pause{padding-block:16rem}}
 
+/* On a short phone, use the extra width for labels instead of shrinking
+   everything with the map. Keep the book entrance above the first tile. */
+@media(max-width:680px),(max-height:430px){
+ #panel.book .toRoom{top:14rem;min-height:30px;font-size:clamp(31rem,11px,40rem)}
+ #panel.book .toRoom::after{bottom:-2px}
+ #panel.book h1{line-height:max(1.08em,23px)}
+ .levelRow{min-height:min(42px,calc((100dvh - var(--north) - var(--south)) * .13));font-size:clamp(37rem,14px,48rem)}
+ .tile{font-size:clamp(25rem,10.5px,34rem)}
+ .tile canvas{max-height:calc(100% - 1.23em);object-fit:contain}
+ #panel #detail p{font-size:clamp(26rem,10.5px,37rem)}
+ .pairNote div{font-size:clamp(30rem,10.5px,37rem)}
+ .pick span{font-size:clamp(27rem,10.5px,33rem)}
+ .pick canvas{bottom:max(10px,26rem);max-height:calc(100% - 10px);object-fit:contain}
+ body.portrait #tray{grid-template-columns:repeat(3,max(15vw,170rem))}
+ body.portrait .battle #tray{grid-template-columns:repeat(3,max(13.8vw,151rem))}
+ body.portrait .pick span{font-size:max(min(11px,3.5vw),35rem)}
+ body.portrait .pick canvas{bottom:max(11px,31rem);max-height:calc(100% - 11px)}
+ body.portrait #library{min-width:42px;min-height:44px}
+ body.portrait #go{min-height:40px}
+ body.portrait #panel.book{width:max(89vw,894rem)}
+ body.portrait #panel.book .toRoom{font-size:max(11px,33rem)}
+ body.portrait .grid{grid-template-columns:repeat(4,max(18.5vw,181rem))}
+ body.portrait .tile{font-size:max(11px,32rem)}
+ body.portrait #detail{width:max(76vw,750rem)}
+ body.portrait #panel #detail p{font-size:max(11px,33rem)}
+ body.portrait .levelRow{width:max(76vw,753rem);font-size:max(14px,47rem)}
+}
 
 /* Keep the glove through locked controls, spin results and in-game dialogs. */
 @media (any-pointer:fine) and (forced-colors:none){
@@ -635,5 +662,5 @@ OTHER DEALINGS IN THE FONT SOFTWARE.
  <div class="handoff"><h2>For grown-ups</h2><p>Progress saves on this device. Leave during a wave and you’ll restart that wave with your team. For a quiet break, pause or use the speaker button.</p><p>Open the star book to try the Playroom. The castle waits for you.</p><button type="button" data-do="stay" autofocus>Back to pause</button></div>
 </dialog>
 <script src="../audio.js?v=5f912cc6a7e5"></script>
-<script src="../game.js?v=e6790000aefa"></script>
+<script src="../game.js?v=01bbe5568d4c"></script>
 </body></html>
