@@ -4,15 +4,27 @@ id=com.squishycastle.SquishyCastle
 (cd linux-out && sha256sum -c SquishyCastle-x86_64.flatpak.sha256)
 flatpak --user remote-add --if-not-exists flathub https://dl.flathub.org/repo/flathub.flatpakrepo
 flatpak --user install --noninteractive --assumeyes flathub org.gnome.Platform//50
-flatpak --user install --noninteractive --assumeyes --bundle linux-out/SquishyCastle-x86_64.flatpak
+flags=(--env=LIBGL_ALWAYS_SOFTWARE=1 --env=GSK_RENDERER=cairo --env=WEBKIT_DISABLE_COMPOSITING_MODE=1)
+install_flags=()
+if [[ "${GITHUB_ACTIONS:-}" == true ]]; then
+    # The disposable runner exercises the previous published build before this one.
+    prev="$(mktemp -d)/SquishyCastle-x86_64.flatpak"
+    curl --fail --silent --show-error --retry 3 --max-time 120 -o "$prev" https://raw.githubusercontent.com/ITKAW75/squishycastle.com/c1e4eed1fde647d4abdc455075f38464be9dfdc1/download/SquishyCastle-x86_64.flatpak
+    echo "e6ce53ffb7ec5fdfb7634af57d6c15a3cfd781c4d48ad3bf391f1e12d42847a7  $prev" | sha256sum -c -
+    flatpak --user install --noninteractive --assumeyes --bundle "$prev"
+    timeout 110 flatpak --user run "${flags[@]}" "$id" --smoke-test | tee previous.txt
+    grep -q SQUISHY_LINUX_SMOKE_PASS previous.txt
+    install_flags+=(--reinstall)
+    flags+=(--env=SQUISHY_UPGRADE_CHECK=1)
+fi
+flatpak --user install --noninteractive --assumeyes "${install_flags[@]}" --bundle linux-out/SquishyCastle-x86_64.flatpak
 installed="$(flatpak --user info --show-location "$id")/files/share/squishy-castle"
-for file in play/index.html play/glove-{point,open,grip}.png; do
-    test -s "$installed/$file"
-    cmp "offline/$file" "$installed/$file"
-done
-echo "Installed play page and all three pointer images match the offline build."
+test ! -e "$installed/sw.js"
+diff -qr --exclude=sw.js offline "$installed"
+echo "All installed game, Garden, and cursor files match the offline build."
 flatpak --user info --show-permissions "$id" | tee permissions.txt
 if grep -Eq 'shared=.*network|filesystems=' permissions.txt; then exit 1; fi
-timeout 110 flatpak --user run --env=LIBGL_ALWAYS_SOFTWARE=1 --env=GSK_RENDERER=cairo --env=WEBKIT_DISABLE_COMPOSITING_MODE=1 "$id" --smoke-test | tee smoke.txt
+timeout 110 flatpak --user run "${flags[@]}" "$id" --smoke-test | tee smoke.txt
 grep -q SQUISHY_LINUX_SMOKE_PASS smoke.txt
+if [[ "${GITHUB_ACTIONS:-}" == true ]]; then grep -q SQUISHY_GARDEN_UPGRADE_PASS smoke.txt; fi
 

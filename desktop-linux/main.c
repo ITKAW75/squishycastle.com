@@ -79,13 +79,33 @@ static const char *steps[] = {
   "(()=>{let e=document.getElementById('go');if(!e||e.disabled)return false;e.click();return true})()",
   "(()=>{document.getElementById('hold').click();return location.pathname.includes('/play/')})()"
 };
+/* The upgrade check runs only in the disposable CI user. The previous version
+ * has opened a wave on that account. A return from Garden must preserve it. */
+#define ROOM(js) "(()=>{const root=document.querySelector('squishy-playroom')?.shadowRoot;if(!root)return false;" \
+    "const q=s=>root.querySelector(s), visible=e=>!!e?.getClientRects().length;" \
+    "const plot=q('[data-plot=\\\"0\\\"]'), campaign=localStorage.getItem('squishy-castle-garden-v1'), saved=JSON.parse(localStorage.getItem('squishy-castle-playroom-garden-v1'));" js "})()"
+static const char *garden_steps[] = {
+  ROOM("if(!visible(q('.garden-enter'))||JSON.parse(campaign)?.board?.length!==9)return false;sessionStorage.setItem('qa-original',campaign);q('.garden-enter').click();return true;"),
+  ROOM("const tile=q('[data-pick=\\\"0\\\"]');if(!visible(q('.garden'))||!visible(tile)||!visible(plot))return false;tile.click();q('[data-plot=\\\"0\\\"]').click();return true;"),
+  ROOM("if(!visible(plot)||plot.dataset.id!=='0'||saved?.slots?.[0]!==0)return false;const sound=q('.garden-sound'),before=sound.getAttribute('aria-label');sound.click();const changed=sound.getAttribute('aria-label')!==before;q('.pearls').click();plot.click();sound.click();return changed&&sound.getAttribute('aria-label')===before&&!!plot.querySelector('.garden-snack');"),
+  ROOM("if(!visible(q('.garden-back'))||campaign!==sessionStorage.getItem('qa-original'))return false;q('.garden-back').click();return true;"),
+  ROOM("if(!visible(q('.garden-enter'))||visible(q('.garden')))return false;const sound=q('.sound'),before=sound.getAttribute('aria-label');sound.click();const off=sound.getAttribute('aria-label')!==before;sound.click();return off&&sound.getAttribute('aria-label')===before;"),
+  ROOM("if(saved?.slots?.[0]!==0)return false;location.reload();return true;"),
+  ROOM("if(!visible(q('.garden-enter'))||saved?.slots?.[0]!==0)return false;q('.garden-enter').click();return true;"),
+  ROOM("if(!visible(plot)||plot.dataset.id!=='0'||campaign!==sessionStorage.getItem('qa-original'))return false;q('.garden-back').click();return true;")
+};
+static int garden_stage;
 static gboolean test_tick(gpointer);
 static void tested(GObject *o,GAsyncResult *res,gpointer user){
     g_autoptr(GError) err=NULL;
     JSCValue *val=webkit_web_view_evaluate_javascript_finish(WEBKIT_WEB_VIEW(o),res,&err);
     if (val && jsc_value_is_boolean(val) && jsc_value_to_boolean(val)) {
-        g_print("Smoke stage %d OK\n",++stage);
+        if (stage==3 && g_getenv("SQUISHY_UPGRADE_CHECK") && garden_stage<(int)G_N_ELEMENTS(garden_steps)) {
+            g_print("Garden stage %d OK\n",++garden_stage);
+            if (garden_stage==(int)G_N_ELEMENTS(garden_steps)) g_print("SQUISHY_GARDEN_UPGRADE_PASS\n");
+        } else g_print("Smoke stage %d OK\n",++stage);
     }
+    if(err)g_printerr("Test script error: %s\n",err->message);
     if(val)g_object_unref(val);
     if(stage==(int)G_N_ELEMENTS(steps)){
         g_print("SQUISHY_LINUX_SMOKE_PASS\n");status=0;g_application_quit(G_APPLICATION(game));return;
@@ -93,11 +113,13 @@ static void tested(GObject *o,GAsyncResult *res,gpointer user){
     g_timeout_add(500,test_tick,o);
 }
 static gboolean test_tick(gpointer v){
-    webkit_web_view_evaluate_javascript(v,steps[stage],-1,NULL,NULL,NULL,tested,NULL);
+    const char *step = (stage==3 && g_getenv("SQUISHY_UPGRADE_CHECK") && garden_stage<(int)G_N_ELEMENTS(garden_steps))
+        ? garden_steps[garden_stage] : steps[stage];
+    webkit_web_view_evaluate_javascript(v,step,-1,NULL,NULL,NULL,tested,NULL);
     return G_SOURCE_REMOVE;
 }
 static gboolean timed_out(gpointer data){
-    g_printerr("Smoke timed out at step %d\n",stage+1);g_application_quit(G_APPLICATION(game));return G_SOURCE_REMOVE;
+    g_printerr("Smoke timed out at step %d, Garden %d\n",stage+1,garden_stage);g_application_quit(G_APPLICATION(game));return G_SOURCE_REMOVE;
 }
 static void activate(GtkApplication *app,gpointer data) {
     if (window){gtk_window_present(window);return;}
