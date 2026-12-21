@@ -26,14 +26,14 @@ export function makeMagic(canvas,button,reduced){
     canvas.height=Math.round(canvas.clientHeight*scale)
     c.setTransform(scale,0,0,scale,0,0)
   }
-  function burst(toy,power=1,drip=false){
-    const box=button.getBoundingClientRect()
+  function burst(toy,power=1,drip=false,source=button){
+    const box=source.getBoundingClientRect()
     const s=Math.min(box.width,box.height)
     const x=box.left+box.width/2,y=box.top+box.height*.52
     const kind=style(toy.fx),quiet=reduced.matches
     const many=quiet?5:drip?2:Math.round(15*power)
     const angle0=rand(-.18,.18)
-    const radius=limit(s*.105,24,57)
+    const radius=source===button?limit(s*.105,24,57):limit(s*.25,14,36)
     if(quiet) bits.length=0
     for(let i=0;i<many;i++){
       let angle=angle0+(i+.5)*tau/many
@@ -151,5 +151,17 @@ export function makeSounds(){
       tone(note-12,.01,.25,1.48,.22)
     }
   }
-  return {init,play,quiet(value){if(ac)gain.gain.setTargetAtTime(value?0:.25,ac.currentTime,.015)}}
+  // A soft, short pickup/drop, through the same mute and volume controls.
+  let nextPearl=0
+  function pearl(drop=false){
+    if(!ac||ac.currentTime<nextPearl)return
+    const t=ac.currentTime+.006, o=ac.createOscillator(), e=ac.createGain()
+    nextPearl=t+.14
+    o.frequency.setValueAtTime(drop?350:206,t)
+    o.frequency.exponentialRampToValueAtTime(drop?178:312,t+.12)
+    e.gain.setValueAtTime(0,t);e.gain.linearRampToValueAtTime(.25,t+.024)
+    e.gain.exponentialRampToValueAtTime(.0001,t+.24)
+    o.connect(e);e.connect(gain);o.start(t);o.stop(t+.25)
+  }
+  return {init,play,pearl,quiet(value){if(ac)gain.gain.setTargetAtTime(value?0:.25,ac.currentTime,.015)}}
 }

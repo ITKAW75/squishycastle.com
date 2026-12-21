@@ -238,7 +238,7 @@ const screenMode=(()=>{
   scheduleFit()
  }
  function interrupt(){
-  clearDrag();hover=-1;frameAt=0
+  clearDrag();frameAt=0
   if(!modal&&ready&&g.phase==='play')showModal('pause')
  }
  async function toggle(manual=true){
@@ -405,6 +405,8 @@ function step(dt){
   }
   if(e.x<=END){
     g.hearts=Math.max(0,g.hearts-(boss(e.id)?3:1));e.hp=0;castleHit=.65
+    // The visitor has already left combat. Only its last step behind a tower remains.
+    if(stage&&isRearLane(e))bit({kind:'arrival',foe:e,max:.34})
     spray(null,0,'#ff7294',11,'heart');SFX.hurt();updateHud()
     if(!g.hearts){finish(false);return}
   }
@@ -507,6 +509,49 @@ function displayOnMap(obj){
  const {x,y}=travel(obj,vertical)
  return {...obj,x:mirrored()&&!vertical?W-x:x,y}
 }
+// Match the painted rooflines, flags, flowers and thresholds in garden and glade.
+// The cutout is shared by the road canvas and visitors on the far side of the wall.
+const wideCastle=`M183 410 L349 238 L382 252 Q389 259 383 255
+ Q399 271 395 278 Q416 290 413 305 Q440 313 431 334 Q428 341 420 341
+ L420 367 L431 367 L433 364 Q420 350 436 346 Q437 336 444 332 Q444 329 452 318
+ Q446 316 456 302 L456 300 L453 301 L454 293 Q440 283 456 285
+ Q460 271 464 285 Q479 283 466 293 L467 301 L463 300 L463 303 Q475 317 468 318
+ Q477 326 477 331 Q487 337 486 345 Q503 350 492 364 Q494 372 487 375
+ L488 410 Q490 402 499 398 Q497 393 507 383 Q503 381 512 368 L515 367
+ L515 346 Q504 335 514 337 Q516 326 521 337 L525 337 L523 343
+ Q529 339 542 344 Q547 345 554 344 Q560 345 551 351 L557 362
+ Q557 366 551 364 Q545 368 533 365 Q525 361 519 365 L519 367
+ Q522 365 529 379 L528 383 Q538 391 536 398 Q548 403 547 414 Q568 422 554 438
+ Q558 446 550 450 L550 484 Q560 484 555 502 Q560 499 566 506 Q575 505 575 513
+ Q584 514 584 522 Q591 524 587 530 Q593 541 589 547 Q584 548 579 546
+ Q581 557 571 555 Q569 564 555 562 L513 571 L477 573 L455 577 L434 574
+ L354 581 L327 589 L244 602 L158 575 Z`
+const tallCastle=`M257 420 Q255 408 264 402 Q259 398 270 394 Q274 376 282 387
+ Q280 367 293 381 Q293 371 302 370 L305 366 Q289 370 292 362 Q295 349 304 356
+ Q303 346 311 347 L311 336 Q302 334 305 325 Q291 312 310 301 Q308 289 320 284
+ Q319 276 329 266 Q322 262 336 248 L337 226 Q322 213 335 215 Q339 204 342 215
+ Q351 212 345 221 Q351 217 365 224 Q380 222 383 226 L376 236 L382 248
+ L371 247 Q364 250 354 246 Q348 243 342 246 L342 248 Q359 263 351 266
+ Q365 276 362 284 Q375 286 375 301 L378 302 L378 282 Q371 281 375 274
+ Q361 264 374 257 Q377 246 385 244 Q383 240 393 229 L391 225 L398 214
+ L392 215 L393 208 Q382 198 396 200 Q402 185 405 200 Q423 198 410 208
+ L411 215 L403 214 Q415 229 409 230 L417 238 L434 211 L484 173 L521 236
+ L536 229 L533 225 L541 214 L535 215 L536 208 Q524 198 538 200 Q543 185 547 200
+ Q564 198 551 208 L552 215 L547 214 Q558 228 552 230 Q559 236 559 243
+ Q569 247 567 255 Q584 261 572 273 Q575 279 567 282 L567 302 Q570 292 580 291
+ Q577 284 588 277 Q580 274 596 260 L596 241 Q584 230 595 230 Q601 221 603 232
+ L608 233 L606 236 Q615 234 625 240 Q637 237 641 241 L634 250 L641 262 L634 261
+ Q625 264 616 260 Q608 256 602 259 Q617 273 610 277 Q619 283 618 291
+ Q629 295 629 305 Q648 312 634 326 Q637 334 629 338 L629 347 Q640 346 639 357
+ Q654 351 654 365 L646 368 L647 374 Q661 369 658 388 Q671 382 669 398
+ Q683 402 678 423 Q671 439 648 441 Q625 451 582 448 L534 444 L510 443 L508 441
+ L439 441 L438 444 L406 445 Q328 459 271 436 Z`
+let visitorMask
+function isRearLane(e){
+ // A lane can change entrances on rotation. Follow the active path's first point.
+ const map=boards[stage],path=(vertical?map.P:map.L)[e.lane]
+ return path[0].x!==(vertical?front:gate)[0]
+}
 function mountMap(){
  const el=$('routes')
  field.dataset.level=stage+1
@@ -530,20 +575,29 @@ function mountMap(){
  // Layer the outer grass, shaded bank and warm pebble path across all joins.
  const track=new Path2D()
  for(const path of paths){
-  const head=path[0]
-  if(vertical){
-   if(head.x===474){track.moveTo(474,420);track.lineTo(474,456)}
-   else if(head.x>500){track.moveTo(606,377);track.lineTo(683,390)}
-   else{track.moveTo(320,373);track.lineTo(263,385)}
-  }else if(head.x===394){track.moveTo(394,555);track.lineTo(394,590)}
-  else {track.moveTo(504,387);track.lineTo(552,381)}
-  for(let i=1;i<=500;i+=2)track.lineTo(path[i].x,path[i].y)
+  const head=path[0],next=path[7]
+  // Lead in beneath the scenery, following the direction of the lane without
+  // changing the sampled movement path or its length.
+  if(head.x===(vertical?front:gate)[0]){
+   track.moveTo(head.x,head.y-35)
+   track.quadraticCurveTo(head.x,head.y,next.x,next.y)
+  }else if(vertical){
+   const right=head.x>front[0]
+   track.moveTo(right?609:333,367)
+   track.bezierCurveTo(right?654:288,344,head.x,head.y,next.x,next.y)
+  }else{
+   track.moveTo(453,418)
+   track.bezierCurveTo(496,401,head.x,head.y,next.x,next.y)
+  }
+  for(let i=9;i<=500;i+=2)track.lineTo(path[i].x,path[i].y)
   const end=path.at(-1)
   if(vertical)track.lineTo(end.x,el.height+10);else track.lineTo(el.width+10,end.y)
  }
- // Clip each path to the castle wall, so a side lane disappears behind its garden.
- const edge=vertical?'M260 329 L264 371 L261 381 L248 397 L256 419 L290 437 L357 451 L417 444 L469 441 L532 443 L580 450 L650 437 L681 420 L682 402 L657 382 L646 341 Z':'M177 374 L575 296 L491 353 L533 363 L545 382 L563 410 L554 441 L554 500 L586 542 L509 573 L448 575 L351 583 L289 601 L180 579 Z'
- const outer=new Path2D(edge);outer.rect(-50,-50,el.width+100,el.height+100);c.clip(outer,'evenodd')
+ const outer=new Path2D(vertical?tallCastle:wideCastle)
+ outer.rect(-200,-200,el.width+400,el.height+400)
+ c.clip(outer,'evenodd')
+ visitorMask=new Path2D()
+ visitorMask.addPath(outer,mirroredMap?new DOMMatrix([-1,0,0,1,W,0]):new DOMMatrix())
  for(const [extra,color] of [[9,'#728a3233'],[5,'#a4914166'],[1,'#e7a973'],[0,'#ffcf99'],[-9,'#ffdaa6']]){
   c.lineWidth=width+extra;c.strokeStyle=color;c.stroke(track)
  }
@@ -749,9 +803,18 @@ function drawBond({p,q,b}){
   shine(p.x+(q.x-p.x)*a,y1+(y2-y1)*a+70*a*(1-a),8,'#fff')
  }
 }
-function drawEnemy(e,wait=false){
+function drawEnemy(e,wait=false,arrival=0){
+ const behind=stage&&e.x<END+270&&isRearLane(e)
  e=actor(e)
- const {x,id}=e,y=e.y+17,size=e.size*(stage?.89:1)/Math.sqrt(aspect)
+ if(behind){
+  ctx.save();ctx.clip(visitorMask,'evenodd')
+  if(arrival){
+   const inward=vertical?(e.x<front[0]?1:-1):(mirrored()?1:-1)
+   e.x+=inward*112*arrival
+   e.y+=(vertical?-17:55)*arrival
+  }
+ }
+ const {x,id}=e,y=e.y+17,size=e.size*(stage?.89:1)*(1-.22*arrival)/Math.sqrt(aspect)
  const w=fxTime*(wait?3.5:8.1)+e.n*3.3
  const skip=Math.max(0,sin(w))*motion*(wait?4:id===6||id===8?31:11)
  const recoil=e.hit>0?.115*sin(13.36*e.hit):0
@@ -763,10 +826,11 @@ function drawEnemy(e,wait=false){
   else flake(x-36,y-16,16,'#0fc5f4')
  }
  sprite(ctx,'foes',id,x,y-skip,size,(mirrored()&&!vertical?-1:1)*aspect*(1-.02*sin(w)+recoil),1+.03*sin(w)-recoil,sway+recoil)
- if(boss(id)&&e.hp<e.full){
+ if(e.hp>0&&boss(id)&&e.hp<e.full){
   oval(x,y+12,58,8,'#ac4c3b')
   line('#8f3457',14,x-53,y+12,x+53,y+12);line('#ffe2a1',8,x-53,y+12,x-53+106*e.hp/e.full,y+12)
  }
+ if(behind)ctx.restore()
 }
 function bubble(x,y,r,c){
  oval(x,y,r,r,c+'44');ctx.lineWidth=3;ctx.strokeStyle=c;ctx.stroke()
@@ -827,6 +891,11 @@ function moveBits(dt){
 }
 function effects(){
  for(const b of bits){
+  if(b.kind==='arrival'){
+   ctx.globalAlpha=Math.min(1,b.life/b.max*3)
+   drawEnemy(b.foe,false,1-b.life/b.max)
+   continue
+  }
   const k=b.life/b.max, r=b.r*(.24+.76*k),c=b.c
   ctx.globalAlpha=Math.min(k*1.5,1)
   if(b.kind==='ray'){
@@ -879,7 +948,7 @@ function callout(){
 function draw(){
  fxTime=age*motion
  ctx.clearRect(-margin,0,viewW+2*margin,viewH);scenery()
- const nearest=drag?.moving?whichPlot(drag,122)?.i:hover
+ const nearest=drag?.moving?drag.target?.i:hover
  if(g.armed||drag?.moving){
   const id=drag?.id??g.pick
   const pair=buddy(id).id
@@ -903,10 +972,13 @@ function draw(){
  for(const s of shots)projectile(s)
  callout()
  if(drag?.moving){
-  const {x,y,id}=drag
+  // Keep the carried friend visible above the tray, even at the window edge.
+  const returning=drag.target===tray
+  const x=lim(drag.x,82-margin,viewW+margin-82)
+  const y=returning?Math.min(drag.lip-42,viewH-40):lim(drag.y,132,viewH-38)
   shadow(x,y+33,98)
-  glow(x,y-35,140,toys[id].color)
-  sprite(ctx,'toys',id,x,y+29,160,aspect,1,-.1)
+  glow(x,y-35,140,toys[drag.id].color)
+  sprite(ctx,'toys',drag.id,x,y+29,returning?126:160,aspect,1,-.1)
  }
 }
 
@@ -1289,7 +1361,7 @@ function fit(){
   clearDrag()
   if(game.hasPointerCapture?.(id))game.releasePointerCapture(id)
  }
- hover=-1
+ setHover()
  if(wasVertical!==vertical){
   bits=[]
   if(ready)remount()
@@ -1374,10 +1446,26 @@ function point(e){
  const b=field.getBoundingClientRect()
  return {x:(e.clientX-b.left)*viewW/b.width,y:(e.clientY-b.top)*viewH/b.height}
 }
+function setHover(plot){
+ hover=plot?.i??-1
+ field.classList.toggle('canGrab',plot?.id!=null)
+}
+// Use the same destination for the highlight and the release. The tray and
+// the downward exit take priority over nearby plots, including empty ones.
+function dropTarget(d,e){
+ const box=tray.getBoundingClientRect(),x=e.clientX,y=e.clientY
+ if(y>=box.top&&(y>=box.bottom||(x>=box.left&&x<=box.right)))return d.from?tray:null
+ if(x<0||x>=innerWidth||y<0||document.elementFromPoint(x,y)?.closest('#dock,#hud'))return null
+ return whichPlot(d,139)
+}
 // Capture belongs to the board even when choosing a toy rebuilds the tray.
 // Release the glove with the gesture, including on resize and interruptions.
 function clearDrag(){
- if(drag)game.classList.remove('gripping')
+ if(drag){
+  game.classList.remove('gripping')
+  tray.classList.remove('returning')
+ }
+ setHover()
  drag=null
 }
 function pointerDown(e){
@@ -1389,6 +1477,7 @@ function pointerDown(e){
  let enemy=null
  if(!slot&&!(p&&g.armed)&&g.phase==='play')enemy=enemies.find(e=>{const k=actor(e);return Math.hypot(k.x-pt.x,k.y-24-pt.y)<k.size*.63})
  const from=p?.id!=null?p:null
+ setHover()
  drag={...pt,pid:e.pointerId,x0:pt.x,y0:pt.y,id:slot?g.tray[slot.dataset.slot]:from?.id??g.pick,from,p,slot:!!slot,enemy,moving:false}
  game.setPointerCapture?.(e.pointerId)
  if(e.pointerType==='mouse'&&(from||slot))game.classList.add('gripping')
@@ -1397,7 +1486,7 @@ function pointerDown(e){
 function pointerMove(e){
  if(modal)return
  const pt=point(e)
- if(!drag){hover=e.pointerType==='mouse'&&field.contains(e.target)?whichPlot(pt)?.i:-1;return}
+ if(!drag){setHover(e.pointerType==='mouse'&&field.contains(e.target)?whichPlot(pt):null);return}
  if(drag.pid!==e.pointerId)return
  Object.assign(drag,pt)
  if((drag.slot||drag.from)&&!drag.moving&&Math.hypot(pt.x-drag.x0,pt.y-drag.y0)>24){
@@ -1405,17 +1494,21 @@ function pointerMove(e){
   if(drag.slot)choose(drag.id)
   else SFX.select(toys[drag.id].key)
  }
+ if(drag.moving){
+  drag.target=dropTarget(drag,e)
+  if(drag.target===tray&&drag.lip==null)drag.lip=point({clientX:e.clientX,clientY:tray.getBoundingClientRect().top}).y
+  tray.classList.toggle('returning',drag.target===tray)
+ }
 }
 function pointerUp(e){
  if(!drag||e.pointerId!==drag.pid||modal)return
  const d=drag,pt=point(e)
- clearDrag();hover=-1
+ clearDrag()
  if(d.moving){
-  const p=whichPlot(pt,139)
-  if(p)plant(p,d.id,d.from)
-  else if(d.from&&e.clientY>=tray.getBoundingClientRect().top){
+  const target=dropTarget(Object.assign(d,pt),e)
+  if(target===tray){
    d.from.id=null;linkUp();SFX.pop();renderTray();save()
-  }
+  }else if(target)plant(target,d.id,d.from)
  }else if(d.slot)choose(d.id)
  else if(d.enemy&&d.enemy.hp>0)tapEnemy(d.enemy)
  else if(d.p)hitPlot(d.p)
@@ -1429,6 +1522,7 @@ function pointerUp(e){
   g.armed=false;renderTray()
   SFX.tap();burst(pt.x,pt.y,'#fffac7',4,'spark')
  }
+ if(e.pointerType==='mouse'&&field.contains(document.elementFromPoint(e.clientX,e.clientY)))setHover(whichPlot(pt))
 }
 const closeButton='<button class="round custard" data-do="close" aria-label="Close">'+icon('close')+'</button>'
 function green(text,action='next'){return '<button class="go green" data-do="'+action+'">'+icon('play')+text+'</button>'}
@@ -1438,7 +1532,7 @@ async function openPlayroom(){
  if(dialog.open||trigger.disabled)return
  trigger.disabled=true
  try {
-  await import('./playroom/room.js?v=669ef9d22881')
+  await import('./playroom/room.js?v=78b1fffd3b63')
   if(modal!=='book'||!trigger.isConnected)return
   dialog.onclose=()=>{
    SFX.playroom(false)
@@ -1465,7 +1559,7 @@ function bookDetail(id){
 function showModal(name,page=Math.floor(g.pick/16)){
  Reel.pause(true)
  if(!modal)previousFocus=document.activeElement
- clearDrag();hover=-1;backTo=modal;modal=name;notice=null
+ clearDrag();backTo=modal;modal=name;notice=null
  SFX.pause(name==='pause')
  $('overlay').hidden=false
  for(const id of ['hud','dock','field'])$(id).inert=true
@@ -1595,7 +1689,8 @@ function inputEvents(){
  game.addEventListener('pointerdown',pointerDown)
  game.addEventListener('pointermove',pointerMove)
  game.addEventListener('pointerup',pointerUp)
- const cancelled=e=>{if(drag?.pid===e.pointerId){clearDrag();hover=-1}}
+ game.addEventListener('pointerleave',()=>{if(!drag)setHover()})
+ const cancelled=e=>{if(drag?.pid===e.pointerId)clearDrag()}
  game.addEventListener('pointercancel',cancelled)
  game.addEventListener('lostpointercapture',cancelled)
  game.addEventListener('contextmenu',e=>e.preventDefault())

@@ -1,9 +1,11 @@
 import {toys} from './toys.js'
 import {makeModel} from './soft.js'
-import {makeMagic, makeSounds, stamp} from './magic.js'
+import {makeMagic, makeSounds, stamp} from './magic.js?v=6f5fd0644a89'
+import {makeGarden} from './garden.js?v=2450533e3ca4'
 
 const asset = path => new URL(path,import.meta.url).href
 const icons = {
+  flower:'<path d="M16 27Q10 17 2 23Q6 32 16 29Q28 32 31 22Q22 18 16 27" fill="#68dc62" stroke="#fff" stroke-width="2"/><path d="M16 4C23 -2 27 5 25 9C34 11 31 21 24 20C24 28 15 29 13 23C6 28 1 20 6 16C-1 11 5 4 10 7C10 4 13 2 16 4" fill="#ff7ebc" stroke="#fff" stroke-width="2"/><circle cx="16" cy="14" r="5" fill="#ffdc38" stroke="#fff9d5" stroke-width="2"/>',
   star:'<path d="M16 2 20 11 30 12 22.5 19 24.7 29 16 24 7 29 9 19 2 12 12 11Z" fill="#ffe447" stroke="#fff" stroke-width="3" stroke-linejoin="round"/>',
   check:'<circle cx="16" cy="16" r="14" fill="#36b659" stroke="#fff" stroke-width="2.8"/><path d="m9.5 16 4 4.5 9-10" fill="none" stroke="white" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"/>',
   heart:'<path fill="#ff709f" stroke="white" stroke-width="2.5" d="M16 29C-11 13 6-4 16 8 26-4 43 13 16 29Z"/>',
@@ -38,6 +40,7 @@ class SquishyPlayroom extends HTMLElement {
     const $=selector=>root.querySelector(selector)
     root.innerHTML=`
       <link rel="stylesheet" href="${asset('room.css?v=cd9773c1eb83')}">
+      <link rel="stylesheet" href="${asset('garden.css?v=82a5c1110e00')}">
       <div class="room ${inGame?'in-game':''}" style="visibility:hidden">
         <div class="sky" aria-hidden="true"></div><div class="clouds" aria-hidden="true"></div>
         <header>
@@ -65,6 +68,7 @@ class SquishyPlayroom extends HTMLElement {
             <div class="tabs">
               <button class="all" aria-pressed="true">${icon('star')}All 32</button>
               <button class="mine" aria-pressed="false">${icon('heart')}Mine <span></span></button>
+              <button class="garden-enter" aria-label="Squishy Garden">${icon('flower')}Garden</button>
             </div>
             <div class="tray"></div>
             <p class="box-foot" id="where" aria-live="polite"></p>
@@ -84,6 +88,21 @@ class SquishyPlayroom extends HTMLElement {
     let muted,sessionCleared=0,cleared=0,selected=toys[0],mine=false,active=false,ready=false,version=0
     let q=0,v=0,tilt=0,x=0,y=0,bounce=0,vy=0,press=null,release=0,drip=0,frame=0,previous=0
     const collected=t=>t.unlock<=cleared
+    const garden=makeGarden($('.room'),{
+      collected,icon,magic,sounds,unlockSound,reduced,
+      muted:()=>muted,toggleSound:()=>$('.sound').click(),
+      onBack:()=>{refreshSize();$('.garden-enter').focus({preventScroll:true})}
+    })
+    $('.garden-enter').onclick=()=>{
+      updateCollection()
+      cancelAnimationFrame(frame);frame=0;press=null;release=0
+      q=v=tilt=bounce=vy=0
+      magic.clear();unlockSound()
+      garden.open(collected(selected)?selected.id:0)
+    }
+    inGame?.addEventListener('cancel',e=>{
+      if(garden.active){e.preventDefault();garden.close()}
+    })
     const cells=toys.map(toy=>{
       const tile=document.createElement('button')
       tile.className='pick'
@@ -116,6 +135,7 @@ class SquishyPlayroom extends HTMLElement {
       })
       $('.all').setAttribute('aria-pressed',!mine)
       $('.mine').setAttribute('aria-pressed',mine)
+      if(garden.active)garden.refresh()
       if (mine&&!collected(selected))choose(toys[0],false)
       status()
     }
@@ -131,6 +151,7 @@ class SquishyPlayroom extends HTMLElement {
       muted=off
       $('.sound').innerHTML=icon(muted?'off':'on')
       $('.sound').setAttribute('aria-label',muted?'Turn sound on':'Mute')
+      garden.syncSound()
       sounds.quiet(muted)
       music?.playroom(true,muted)
     }
@@ -140,7 +161,7 @@ class SquishyPlayroom extends HTMLElement {
     $('.sound').onclick=()=>{
       speaker(!muted)
       try{localStorage.setItem(muteKey,JSON.stringify(muted))}catch{}
-      if(!muted){unlockSound();sounds.play(selected,false)}
+      if(!muted){unlockSound();if(!garden.active)sounds.play(selected,false)}
     }
     function choose(toy,play){
       const index=++version
@@ -177,7 +198,7 @@ class SquishyPlayroom extends HTMLElement {
       $('.shadow').style.opacity=clamp(1-1.8*bounce,.3,1)
     }
     function start(){
-      if(frame||!active||document.hidden)return
+      if(frame||!active||document.hidden||garden.active)return
       previous=performance.now()
       frame=requestAnimationFrame(tick)
     }
@@ -191,7 +212,7 @@ class SquishyPlayroom extends HTMLElement {
     }
     function tick(now){
       frame=0
-      if(!active||document.hidden)return
+      if(!active||document.hidden||garden.active)return
       const dt=clamp((now-previous)/1000,.001,.052)
       previous=now
       if(release && now>=release)pop(1+clamp((now-downAt-150)/2400,0,.24))
@@ -279,7 +300,7 @@ class SquishyPlayroom extends HTMLElement {
     }
     if(inGame){
       $('.back').onclick=()=>inGame.close()
-      inGame.addEventListener('close',()=>{active=false;stop()})
+      inGame.addEventListener('close',()=>{active=false;garden.close(false);stop()})
     }else{
       const requested=location.hash.slice(1).toLowerCase()
       this.open(toys.find(t=>t.name.toLowerCase()===requested)?.id??0)
