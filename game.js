@@ -238,7 +238,7 @@ const screenMode=(()=>{
   scheduleFit()
  }
  function interrupt(){
-  drag=null;hover=-1;frameAt=0
+  clearDrag();hover=-1;frameAt=0
   if(!modal&&ready&&g.phase==='play')showModal('pause')
  }
  async function toggle(manual=true){
@@ -284,7 +284,7 @@ function launch(){
 function finish(won){
  Reel.endWave(won)
  g.phase=won?'win':'lost'
- drag=null;notice=null
+ clearDrag();notice=null
  reward=[];shots=[]
  if(won){
   SFX.win()
@@ -1286,7 +1286,7 @@ function fit(){
  // Moving or turning the board cancels only the unfinished gesture.
  if(drag){
   const id=drag.pid
-  drag=null
+  clearDrag()
   if(game.hasPointerCapture?.(id))game.releasePointerCapture(id)
  }
  hover=-1
@@ -1344,7 +1344,11 @@ function renderTray(){
  paintToys(tray)
  if(focus!==undefined)tray.children[focus]?.focus({preventScroll:true})
  $('count').textContent=g.unlocked.length+' / '+toys.length
- for(const p of plots)$('spots').children[p.i].setAttribute('aria-label',(p.id==null?'Place '+toys[g.pick].name:'Squish '+toys[p.id].name+(g.armed?' or place '+toys[g.pick].name:''))+' at spot '+(p.i+1))
+ for(const p of plots){
+  const spot=$('spots').children[p.i]
+  spot.classList.toggle('occupied',p.id!=null)
+  spot.setAttribute('aria-label',(p.id==null?'Place '+toys[g.pick].name:'Squish '+toys[p.id].name+(g.armed?' or place '+toys[g.pick].name:''))+' at spot '+(p.i+1))
+ }
 }
 function choose(id,makeNoise=true){
  if(!g.unlocked.includes(id))return
@@ -1370,6 +1374,12 @@ function point(e){
  const b=field.getBoundingClientRect()
  return {x:(e.clientX-b.left)*viewW/b.width,y:(e.clientY-b.top)*viewH/b.height}
 }
+// Capture belongs to the board even when choosing a toy rebuilds the tray.
+// Release the glove with the gesture, including on resize and interruptions.
+function clearDrag(){
+ if(drag)game.classList.remove('gripping')
+ drag=null
+}
 function pointerDown(e){
  if(e.button!==0||e.isPrimary===false||modal||drag||!ready||g.phase==='cheering')return
  const slot=e.target.closest('[data-slot]'), area=field.contains(e.target)
@@ -1381,6 +1391,7 @@ function pointerDown(e){
  const from=p?.id!=null?p:null
  drag={...pt,pid:e.pointerId,x0:pt.x,y0:pt.y,id:slot?g.tray[slot.dataset.slot]:from?.id??g.pick,from,p,slot:!!slot,enemy,moving:false}
  game.setPointerCapture?.(e.pointerId)
+ if(e.pointerType==='mouse'&&(from||slot))game.classList.add('gripping')
  if(from)from.press=.37
 }
 function pointerMove(e){
@@ -1398,7 +1409,7 @@ function pointerMove(e){
 function pointerUp(e){
  if(!drag||e.pointerId!==drag.pid||modal)return
  const d=drag,pt=point(e)
- drag=null;hover=-1
+ clearDrag();hover=-1
  if(d.moving){
   const p=whichPlot(pt,139)
   if(p)plant(p,d.id,d.from)
@@ -1427,7 +1438,7 @@ async function openPlayroom(){
  if(dialog.open||trigger.disabled)return
  trigger.disabled=true
  try {
-  await import('./playroom/room.js?v=fad6933be4a8')
+  await import('./playroom/room.js?v=669ef9d22881')
   if(modal!=='book'||!trigger.isConnected)return
   dialog.onclose=()=>{
    SFX.playroom(false)
@@ -1454,7 +1465,7 @@ function bookDetail(id){
 function showModal(name,page=Math.floor(g.pick/16)){
  Reel.pause(true)
  if(!modal)previousFocus=document.activeElement
- drag=null;hover=-1;backTo=modal;modal=name;notice=null
+ clearDrag();hover=-1;backTo=modal;modal=name;notice=null
  SFX.pause(name==='pause')
  $('overlay').hidden=false
  for(const id of ['hud','dock','field'])$(id).inert=true
@@ -1584,7 +1595,7 @@ function inputEvents(){
  game.addEventListener('pointerdown',pointerDown)
  game.addEventListener('pointermove',pointerMove)
  game.addEventListener('pointerup',pointerUp)
- const cancelled=e=>{if(drag?.pid===e.pointerId){drag=null;hover=-1}}
+ const cancelled=e=>{if(drag?.pid===e.pointerId){clearDrag();hover=-1}}
  game.addEventListener('pointercancel',cancelled)
  game.addEventListener('lostpointercapture',cancelled)
  game.addEventListener('contextmenu',e=>e.preventDefault())
@@ -1641,7 +1652,7 @@ function inputEvents(){
   }
  })
  document.addEventListener('visibilitychange',()=>{
-  drag=null;frameAt=0
+  clearDrag();frameAt=0
   if(!document.hidden)scheduleFit()
   if(document.hidden&&!modal&&g.phase==='play')showModal('pause')
   SFX.pause(document.hidden||modal==='pause')

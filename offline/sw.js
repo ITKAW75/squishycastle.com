@@ -1,8 +1,8 @@
 'use strict'
 // Only this edition's fixed list is available offline. No account or shop responses are read.
-const PREFIX='sc-play-only-', CACHE=PREFIX+'45b8296686e56027'
+const PREFIX='sc-play-only-', CACHE=PREFIX+'38c3077be1515f0b'
 const root=new URL(self.registration.scope)
-const bundle=["toys.webp","friends.webp","foes.webp","critters.webp","garden.webp","glade.webp","meadow.webp","portrait.webp","logo.webp","favicon.webp","play/garden-wide.webp","play/glade-wide.webp","play/land-wide.webp","play/tall-wide.webp","fredoka.woff2","lilita.woff2","audio.js","icon-192.png","icon-512.png","icon-safe.png","apple-touch-icon.png","castle-lullaby.mp3","playroom/room.js","playroom/soft.js","playroom/room.css","playroom/toys.js","playroom/magic.js","playroom/stamps.js","app.webmanifest","playroom/index.html","play/index.html","game.js","poster.webp","intro.webm","index.html","menu.css","menu.js"]
+const bundle=["toys.webp","friends.webp","foes.webp","critters.webp","garden.webp","glade.webp","meadow.webp","portrait.webp","logo.webp","favicon.webp","play/garden-wide.webp","play/glade-wide.webp","play/land-wide.webp","play/tall-wide.webp","play/glove-point.png","play/glove-open.png","play/glove-grip.png","fredoka.woff2","lilita.woff2","audio.js","icon-192.png","icon-512.png","icon-safe.png","apple-touch-icon.png","castle-lullaby.mp3","playroom/room.js","playroom/soft.js","playroom/room.css","playroom/toys.js","playroom/magic.js","playroom/stamps.js","app.webmanifest","playroom/index.html","play/index.html","game.js","poster.webp","intro.webm","index.html","menu.css","menu.js"]
 const urls=bundle.map(f=>new URL(f,root).href)
 const known=new Set(urls)
 self.addEventListener('install',event=>event.waitUntil((async()=>{
