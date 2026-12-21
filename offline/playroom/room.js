@@ -37,7 +37,7 @@ class SquishyPlayroom extends HTMLElement {
     const root=this.shadowRoot
     const $=selector=>root.querySelector(selector)
     root.innerHTML=`
-      <link rel="stylesheet" href="${asset('room.css?v=f380e8b8341e')}">
+      <link rel="stylesheet" href="${asset('room.css?v=cd9773c1eb83')}">
       <div class="room ${inGame?'in-game':''}" style="visibility:hidden">
         <div class="sky" aria-hidden="true"></div><div class="clouds" aria-hidden="true"></div>
         <header>

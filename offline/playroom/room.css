@@ -43,9 +43,9 @@ main{width:min(1640px,100%);justify-self:center;display:grid;grid-template-colum
 .squish{position:relative;width:min(39vw,58vh,640px);height:min(39vw,58vh,640px);flex-shrink:0;touch-action:none;cursor:grab;outline-offset:-8px;border-radius:44%;isolation:isolate}
 .squish:active{cursor:grabbing}
 @media (any-pointer:fine) and (forced-colors:none){
- .room,button:enabled,a{cursor:url(../play/glove-point.png) 9 64,pointer}
- .room .squish{cursor:url(../play/glove-open.png) 9 73,grab}
- .room .squish:active{cursor:url(../play/glove-grip.png) 9 77,grabbing}
+ .room,button:enabled,a{cursor:url(../play/glove-point.png) 17 5,pointer}
+ .room .squish{cursor:url(../play/glove-open.png) 15 8,grab}
+ .room .squish:active{cursor:url(../play/glove-grip.png) 15 10,grabbing}
 }
 .model{position:absolute;width:110%;height:110%;left:-5%;top:-5%;z-index:2;pointer-events:none;filter:drop-shadow(0 .7vmin .45vmin #a446842e)}
 .plate{position:absolute;bottom:-4%;height:24%;width:95%;left:2.5%;border-radius:50%;background:radial-gradient(ellipse at 50% 42%,var(--haze) 5%,#fffcf4 66%,#ffe5c3 69%);border:clamp(3px,.62vmin,7px) solid white;box-shadow:0 .8vmin #ffc55d,0 1.35vmin #ffab51,0 2.2vmin #ef79ad,0 2.9vmin #c84f8e,0 4vmin 2vmin #72326452}
