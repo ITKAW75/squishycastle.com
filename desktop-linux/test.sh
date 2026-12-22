@@ -9,8 +9,8 @@ install_flags=()
 if [[ "${GITHUB_ACTIONS:-}" == true ]]; then
     # The disposable runner exercises the previous published build before this one.
     prev="$(mktemp -d)/SquishyCastle-x86_64.flatpak"
-    curl --fail --silent --show-error --retry 3 --max-time 120 -o "$prev" https://raw.githubusercontent.com/ITKAW75/squishycastle.com/b0c781a95bac15a1f727674fca5162e9eda036fc/download/SquishyCastle-x86_64.flatpak
-    echo "c9e3558399a21e9782643d8a6e9c81bbfc4eb74c04df7e20cf5d04e093d026b3  $prev" | sha256sum -c -
+    curl --fail --silent --show-error --retry 3 --max-time 120 -o "$prev" https://raw.githubusercontent.com/ITKAW75/squishycastle.com/c66915fbd40fe0ec702d7258a925ded9a36a4001/download/SquishyCastle-x86_64.flatpak
+    echo "b810a7c0e9608323c0fb84ad9ac03fd0f7c9c771d444df3e9d799929d194a099  $prev" | sha256sum -c -
     flatpak --user install --noninteractive --assumeyes --bundle "$prev"
     timeout 110 flatpak --user run "${flags[@]}" "$id" --smoke-test | tee previous.txt
     grep -q SQUISHY_LINUX_SMOKE_PASS previous.txt

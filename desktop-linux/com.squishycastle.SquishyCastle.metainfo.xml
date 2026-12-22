@@ -10,6 +10,9 @@
     <p>Meet 32 squishies and mix their magic to protect the castle. Visit the Playroom to squeeze each friend and see its special effects. Play offline on your computer. Progress stays on this device.</p>
   </description>
   <releases>
+    <release version="1.1.2" date="2026-12-21">
+      <description><p>Earn Petal when you finish level 1, Splash after level 2, Pip after level 3 and Wish after level 4. Existing saves receive the friends earned for completed levels.</p></description>
+    </release>
     <release version="1.1.1" date="2026-12-21">
       <description><p>See which spaces make buddy pairs. Improvements to toy placement, magic pearl feeding and controls on small screens.</p></description>
     </release>
