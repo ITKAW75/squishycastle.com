@@ -16,21 +16,21 @@ const entries = [
   ["Minty","Dragon frost","mint","#37cfac","#bcf7e0",5,1,5],
   ["Twinkle","Shooting stars","star","#ffc21a","#fff2b0",7,1,7],
   ["Puff","Sleepy clouds","cloud","#cca1ff","#ecdeff",6,1,6],
-  ["Petal","Flower showers","petal","#ff87c4","#ffe2ef",9,2,1],
+  ["Petal","Flower showers","petal","#ff87c4","#ffe2ef",8,1,8],
   ["Buzz","Honey drops","honey","#ffb81a","#ffecb0",10,2,2],
   ["Cocoa","Chocolate splashes","cocoa","#cc7545","#f7d9bc",11,2,3],
   ["Swirl","Sprinkle twins","confetti","#ff99b7","#fff2d8",12,2,4],
-  ["Splash","Whale spouts","spray","#46c7ff","#c0f6ff",14,3,1],
+  ["Splash","Whale spouts","spray","#46c7ff","#c0f6ff",13,2,5],
   ["Coral","Pearl ripples","shell","#ff788c","#ffded6",15,3,2],
   ["Melon","Bouncing seeds","seed","#7fc328","#e2ffb3",16,3,3],
   ["Scoop","Frosty cherries","cherry","#ff5077","#ffccdb",17,3,4],
-  ["Pip","Lucky paws","paw","#ff802b","#ffdc9b",19,4,1],
+  ["Pip","Lucky paws","paw","#ff802b","#ffdc9b",18,3,5],
   ["Peach","Peach hearts","peach","#ff9870","#ffdfd3",20,4,2],
   ["Gem","Violet prisms","crystal","#b46eff","#e7d4ff",21,4,3],
   ["Sterling","Silver beams","silver","#86adff","#dbeaff",22,4,4],
   ["Axie","Bubble hearts","axie","#ffa1d8","#ffdeed",24,5,1],
   ["Tide","Icy spirals","spiral","#16aaff","#cef2ff",25,5,2],
   ["Hopper","Lily leaps","lily","#71e83c","#d5ffab",26,5,3],
-  ["Wish","Rainbow comets","wish","#ff7ad7","#f2d4ff",27,5,4]
+  ["Wish","Rainbow comets","wish","#ff7ad7","#f2d4ff",23,4,5]
 ]
 export const toys = entries.map(([name,magic,fx,color,shade,unlock,level,wave],id)=>({id,name,magic,fx,color,shade,unlock,level,wave}))

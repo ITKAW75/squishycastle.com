@@ -72,34 +72,36 @@ const waves=[
  ['03102410302140',13.1,1.56,[13]],
  ['3301214040133120',14.8,1.51,[12,15]],
  ['01304213021400324',16.2,1.45,[11,14]],
- ['210320143012305',17.5,1.44,[]],
+ ['210320143012305',17.5,1.44,[16]],
  // Blossom Bend
- ['60600126016026',10.3,1.55,[16]],
+ ['60600126016026',10.3,1.55,[]],
  ['70602167027106',11.7,1.52,[17]],
  ['360271306671406',13.2,1.43,[18]],
  ['17626034167621406',13.8,1.36,[19]],
- ['66012760321647608',13.9,1.33,[]],
+ ['66012760321647608',13.9,1.33,[20]],
  // Shell Shore
- ['730262076170603',12.8,1.43,[20]],
+ ['730262076170603',12.8,1.43,[]],
  ['2230716702447106',14.2,1.41,[21]],
  ['16417361362047106',15.1,1.38,[22]],
  ['770236610437142636',16.1,1.32,[23]],
- ['722130467176061709',16.4,1.27,[]],
+ ['722130467176061709',16.4,1.27,[24]],
  // Honey Hills
- ['4607331642261076',14.6,1.34,[24]],
+ ['4607331642261076',14.6,1.34,[]],
  ['71260416637701244',16,1.32,[25]],
  ['067676432174361064',16.6,1.27,[26]],
  ['2667237141063472260',17.3,1.24,[27]],
- ['76040136672147160a',17.5,1.23,[]],
+ ['76040136672147160a',17.5,1.23,[31]],
  // Starlight Pass
  ['367124710326617400',14.8,1.26,[28]],
  ['6614077332604121676',15.3,1.25,[29]],
  ['14664477306126703616',15.6,1.23,[30]],
- ['246071637424710267026',15.9,1.2,[31]],
+ ['246071637424710267026',15.9,1.2,[]],
  ['67031421667347021376b',16,1.18,[]]
 ]
 const levels=['Rainbow Meadow','Blossom Bend','Shell Shore','Honey Hills','Starlight Pass']
 const starts=[0,8,13,18,23,28]
+// Each level portrait is the friend earned in the preceding final wave.
+const levelFriend=l=>l===0?0:waves[starts[l]-1][3][0]
 const boss=id=>id===5||id>=8
 const foeAt=ch=>parseInt(ch,16)
 const levelOf=w=>starts.slice(1).findIndex(n=>n>w)
@@ -296,12 +298,12 @@ function finish(won){
   const final=g.wave===waves.length-1
   const next=final?0:g.wave+1
   const newStage=levelOf(next)!==stage
-  if(newStage){moveStage(next);remount()}else g.wave=next
-  assist=0
   if(reward.length){
    for(const id of reward){g.tray.pop();g.tray.unshift(id)}
    g.pick=reward[0]
   }
+  if(newStage){moveStage(next);remount()}else g.wave=next
+  assist=0
   save()
   showModal(final?'victory':newStage?'levelWin':'reward')
  }else{
@@ -1568,7 +1570,7 @@ async function openPlayroom(){
  if(dialog.open||trigger.disabled)return
  trigger.disabled=true
  try {
-  await import('./playroom/room.js?v=5b5f6454be9d')
+  await import('./playroom/room.js?v=53189c40f5b1')
   if(modal!=='book'||!trigger.isConnected)return
   dialog.onclose=()=>{
    SFX.playroom(false)
@@ -1615,11 +1617,11 @@ function showModal(name,page=Math.floor(g.pick/16)){
   title='Choose a level'
   body=closeButton+'<div class="levelList">'+levels.map((name,l)=>{
    const open=g.cleared>=starts[l]
-   return '<button class="levelRow '+(stage===l?'now':'')+'" data-level="'+l+'" '+(open?'':'disabled')+'>'+thumb([0,16,20,24,31][l])+'<span>'+(l+1)+' · '+name+'</span>'+(open?icon(g.cleared>=starts[l+1]?'star':'play'):icon('lock'))+'</button>'
+   return '<button class="levelRow '+(stage===l?'now':'')+'" data-level="'+l+'" '+(open?'':'disabled')+'>'+thumb(levelFriend(l))+'<span>'+(l+1)+' · '+name+'</span>'+(open?icon(g.cleared>=starts[l+1]?'star':'play'):icon('lock'))+'</button>'
   }).join('')+'</div>'
  }else if(name==='levelWin'){
   title='Level '+stage+' clear!'
-  body='<div class="prizeRow">'+thumb([0,16,20,24,31][stage])+'</div><h2>'+levels[stage]+'</h2><p class="mid">'+(stage+1)+' paths to guard</p>'+green('Level '+(stage+1))
+  body='<div class="prizeRow">'+thumb(levelFriend(stage))+'</div><h2>'+levels[stage]+'</h2><p class="mid">'+(stage+1)+' paths to guard</p>'+green('Level '+(stage+1))
  }else if(name==='pause'){
   title='Squishy Castle'
   body=closeButton+'<a class="home round custard" href="../" title="Squishy Castle home" aria-label="Return to the Squishy Castle page"><svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M2 10 11 2Q12 1 13 2L22 10Q24 12 21 13H20V20Q20 22 18 22H15V14H9V22H6Q4 22 4 20V13H3Q0 12 2 10Z"/></svg></a><div class="story">'+thumb(0)+'<b>›</b><b class="target">+</b>'+thumb(1)+'<b>+</b>'+thumb(2)+'</div>'+
@@ -1649,7 +1651,7 @@ function showModal(name,page=Math.floor(g.pick/16)){
  if(name==='book'){
   const id=g.unlocked.find(i=>Math.floor(i/16)===page)
   if(id!=null)bookDetail(Math.floor(g.pick/16)===page?g.pick:id)
-  else $('detail').innerHTML=thumb(16)+'<h2>More friends!</h2><p>Find them in levels 2 to 5.</p>'
+  else $('detail').innerHTML=thumb(16)+'<h2>More friends!</h2><p>Finish Level 1 to meet Petal.</p>'
  }
  paintToys(panel)
  panel.querySelector('.go')?.focus({preventScroll:true,focusVisible:false})

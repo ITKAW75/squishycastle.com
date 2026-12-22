@@ -1,7 +1,7 @@
-import {toys} from './toys.js'
+import {toys} from './toys.js?v=830a15964176'
 import {makeModel} from './soft.js'
 import {makeMagic, makeSounds, stamp} from './magic.js?v=6f5fd0644a89'
-import {makeGarden} from './garden.js?v=77a5e0ac732d'
+import {makeGarden} from './garden.js?v=20ccc486169f'
 
 const asset = path => new URL(path,import.meta.url).href
 const icons = {

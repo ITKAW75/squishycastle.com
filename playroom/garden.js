@@ -1,4 +1,4 @@
-import {toys} from './toys.js'
+import {toys} from './toys.js?v=830a15964176'
 
 // The similarly named squishy-castle-garden-v1 belongs to the campaign.
 const SAVE='squishy-castle-playroom-garden-v1'
