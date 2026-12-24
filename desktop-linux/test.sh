@@ -14,6 +14,10 @@ if [[ "${GITHUB_ACTIONS:-}" == true ]]; then
     flatpak --user install --noninteractive --assumeyes --bundle "$prev"
     timeout 110 flatpak --user run "${flags[@]}" "$id" --smoke-test | tee previous.txt
     grep -q SQUISHY_LINUX_SMOKE_PASS previous.txt
+    # Open the previous Garden and let its own interface place and save Rosie.
+    timeout 110 flatpak --user run "${flags[@]}" --env=SQUISHY_UPGRADE_CHECK=1 "$id" --smoke-test | tee previous-garden.txt
+    grep -q SQUISHY_GARDEN_UPGRADE_PASS previous-garden.txt
+    grep -q SQUISHY_LINUX_SMOKE_PASS previous-garden.txt
     install_flags+=(--reinstall)
     flags+=(--env=SQUISHY_UPGRADE_CHECK=1)
 fi

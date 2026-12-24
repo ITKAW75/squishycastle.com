@@ -204,7 +204,6 @@ function squeeze(p){
  renderTray()
 }
 function prepare(){
- guideUntil=0
  g.phase='ready';Reel.reset();g.hearts=5;g.armed=false
  shots=[];enemies=[];bits=[];castleHit=0;notice=null;waveTime=0;sent=0
  plots.forEach(p=>{p.stuck=p.cd=p.cheer=p.press=0})
@@ -745,7 +744,6 @@ function drawPad(p,over,pair){
  const pulse=.5+.5*sin(fxTime*2.55+p.i*.54)
  const s=(over?1.15:1)*(vertical?1.1:1)
  ctx.save();ctx.translate(x,y-6);ctx.scale(s*Math.sqrt(aspect),s/Math.sqrt(aspect))
- if(guideUntil>age)giftGuide()
  const glowUp=over||drag||g.armed
  if(pair){
   // Use both friends' colors and the same heart as their buddy on the lawn.
@@ -974,7 +972,7 @@ function callout(){
 }
 function draw(){
  fxTime=age*motion
- ctx.clearRect(-margin,0,viewW+2*margin,viewH);scenery();giftSparkles()
+ ctx.clearRect(-margin,0,viewW+2*margin,viewH);scenery()
  const nearest=drag?.moving?drag.target?.i:hover
  const pair=drag?.moving?buddy(drag.id):g.armed?buddy(g.pick):null
  const pals=pair&&plots.filter(p=>p.id===pair.id)
@@ -1572,7 +1570,7 @@ async function openPlayroom(){
  if(dialog.open||trigger.disabled)return
  trigger.disabled=true
  try {
-  await import('./playroom/room.js?v=53189c40f5b1')
+  await import('./playroom/room.js?v=f6de05c3ee2f')
   if(modal!=='book'||!trigger.isConnected)return
   dialog.onclose=()=>{
    SFX.playroom(false)
@@ -1595,107 +1593,6 @@ function bookDetail(id){
  detail.innerHTML=thumb(id)+'<h2>'+t.name+'</h2><p>'+t.magic+'</p>'+
   '<div class="pairNote"><div>'+thumb(pal)+' + '+toys[pal].name+'</div><p>'+b.name+' · '+b.desc+'</p></div>'+green('Choose','choose')
  detail.dataset.id=id;paintToys(detail)
-}
-// The level present is cosmetic. The save and tray already contain the friend
-// before the card opens, even when the app goes to sleep during the flight.
-let delivery=null,guideUntil=0
-function giftSparkles(){
- if(g.phase!=='cheering'||motion<1||!waves[g.wave][3].length||
-    !starts.includes(g.wave+1)||g.unlocked.includes(waves[g.wave][3][0]))return
- const [x,y]=stage?(vertical?front:flipPt(gate)):(vertical?[473,426]:[300,463])
- const u=lim(1-cheer/.86,0,1)
- ctx.save()
- glow(x,y-127,280,'#fff5b4',.46*sin(Math.PI*u))
- for(let i=0;i<36;i++){
-  const f=lim((u-i%6*.034)*1.25,0,1),a=i*2.4+.38*f
-  const r=(120+i%7*23)*(.33+.67*f*(2-f))
-  const px=x+cos(a)*r,py=y-80+sin(a)*r*.78-88*f,k=sin(Math.PI*f)
-  ctx.globalAlpha=k
-  shine(px,py,(14+i%4*5)*k,i%2?'#ffdf53':'#ffcadc',a)
-  shine(px,py,13*k,'#fff',a)
- }
- ctx.restore()
-}
-function giftGuide(){
- const t=guideUntil-age
- if(t<=0||g.phase!=='ready'||!g.armed||g.pick!==reward[0])return
- const a=t*tau,r=80+6*sin(a)
- ctx.save()
- ctx.globalAlpha=lim(Math.min(t,2.6-t)*4,0,1)
- glow(0,0,111,'#fff4aa',.46)
- pathOval(0,0,r,r*.55)
- ctx.lineWidth=6;ctx.strokeStyle='#fffdaa';ctx.stroke()
- shine(cos(a)*r,sin(a)*r*.55,14,'white',a)
- ctx.restore()
-}
-function deliverGift(source){
- SFX.select(toys[g.pick].key)
- // Keep the card over the new board for the second tap of a double-tap,
- // even when reduced motion skips the flight.
- if(motion<1){delivery={time:0};return}
- const sheet=document.createElement('canvas')
- sheet.className='giftFlight'
- sheet.setAttribute('aria-hidden','true')
- $('overlay').append(sheet)
- delivery={source,sheet,time:0}
- game.classList.add('delivering')
- draw()
- flyGift(0)
-}
-function flyGift(dt){
- const d=delivery
- d.time+=dt
- const {source,sheet,time:t}=d
- if(t>=(sheet?1.48:.32)){
-  sheet?.remove()
-  game.classList.remove('delivering')
-  delivery=null
-  hideModal()
-  if(motion===1)guideUntil=age+2.6
-  return
- }
- if(!sheet)return
- // Track live bounds, including orientation, safe areas and any tray remount.
- const rect=sheet.getBoundingClientRect()
- if(!rect.width||!rect.height)return
- const center=el=>{
-  const r=el.getBoundingClientRect()
-  return {x:r.left-rect.left+r.width/2,y:r.top-rect.top+r.height/2,w:r.width,h:r.height}
- }
- const start=center(source),end=center(tray.querySelector('[data-slot="0"] canvas'))
- const density=Math.min(devicePixelRatio||1,1.5,1440/Math.max(rect.width,rect.height))
- const w=Math.round(rect.width*density),h=Math.round(rect.height*density)
- if(sheet.width!==w||sheet.height!==h){sheet.width=w;sheet.height=h}
- const c=sheet.getContext('2d')
- c.setTransform(density,0,0,density,0,0)
- c.clearRect(0,0,rect.width,rect.height)
- const size=Math.min(start.w,rect.width*.25),arc=Math.min(size*1.24,rect.width*.24)
- const mix=(a,b,f)=>a+(b-a)*f
- function point(u){
-  const f=u*u*(3-2*u),lift=sin(u*Math.PI)
-  return {x:mix(start.x,end.x,f)+arc*lift,y:mix(start.y,end.y,f)-size*.52*lift}
- }
- const u=lim((t-.13)/1.13,0,1),f=u*u*(3-2*u),p=point(u)
- const squash=sin(Math.PI*lim(t/.24,0,1))+.95*sin(Math.PI*lim((t-1.26)/.22,0,1))
- const puff=1+.17*sin(Math.PI*u)
- const tw=mix(start.w,end.w,f)*(puff+.1*squash),th=mix(start.h,end.h,f)*(puff-.16*squash)
- const light=c.createRadialGradient(p.x,p.y,0,p.x,p.y,Math.max(1,tw))
- light.addColorStop(0,'#fff8cae6');light.addColorStop(1,'#fff7af00')
- c.fillStyle=light;c.fillRect(p.x-tw,p.y-tw,tw*2,tw*2)
- for(let i=0;i<21;i++){
-  const k=lim((t-.13-i*.022)/1.13,0,1),tail=point(k)
-  const r=size*(.04+i%4*.015)*(1-i/25)*Math.sqrt(sin(Math.PI*k))
-  c.save();c.translate(tail.x+sin(i*7)*size*.15,tail.y+sin(i*4)*size*.14)
-  c.rotate(i+t);c.fillStyle=i%2?'#fff':'#ffe771'
-  c.beginPath();c.moveTo(0,-r)
-  for(let j=0;j<4;j++){c.quadraticCurveTo(.1*r,-.1*r,r,0);c.rotate(Math.PI/2)}
-  c.fill();c.restore()
- }
- c.save()
- c.translate(p.x,p.y+th*squash*.075);c.rotate(.22*sin(u*tau))
- c.drawImage(source,-tw/2,-th/2,tw,th)
- c.restore()
- if(u===1&&!d.landed){d.landed=true;SFX.tap()}
 }
 function showModal(name,page=Math.floor(g.pick/16)){
  Reel.pause(true)
@@ -1724,12 +1621,7 @@ function showModal(name,page=Math.floor(g.pick/16)){
   }).join('')+'</div>'
  }else if(name==='levelWin'){
   title='Level '+stage+' clear!'
-  if(reward.length){
-   const id=reward[0],name=toys[id].name
-   const glints=Array.from({length:12},(_,i)=>'<i aria-hidden="true" style="--turn:'+i*30+'deg"></i>').join('')
-   body='<div class="prizeRow"><button class="gift" data-do="next" aria-label="Add '+name+' to your tray">'+glints+thumb(id)+icon('basket')+'</button></div>'+
-    '<h2 class="giftName">'+name+'</h2><p class="mid">'+levels[stage]+' · '+(stage+1)+' paths</p>'+green('Level '+(stage+1))
-  }else body='<div class="prizeRow">'+thumb(levelFriend(stage))+'</div><h2>'+levels[stage]+'</h2><p class="mid">'+(stage+1)+' paths to guard</p>'+green('Level '+(stage+1))
+  body='<div class="prizeRow">'+thumb(levelFriend(stage))+'</div><h2>'+levels[stage]+'</h2><p class="mid">'+(stage+1)+' paths to guard</p>'+green('Level '+(stage+1))
  }else if(name==='pause'){
   title='Squishy Castle'
   body=closeButton+'<a class="home round custard" href="../" title="Squishy Castle home" aria-label="Return to title screen"><svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M2 10 11 2Q12 1 13 2L22 10Q24 12 21 13H20V20Q20 22 18 22H15V14H9V22H6Q4 22 4 20V13H3Q0 12 2 10Z"/></svg></a><div class="story">'+thumb(0)+'<b>›</b><b class="target">+</b>'+thumb(1)+'<b>+</b>'+thumb(2)+'</div>'+
@@ -1772,12 +1664,7 @@ function hideModal(){
 }
 function closeCurrent(){
  const current=modal
- if(!current||delivery)return
- if(current==='levelWin'&&reward.length){
-  const source=panel.querySelector('.gift canvas')
-  prepare();choose(reward[0],false)
-  deliverGift(source);return
- }
+ if(!current)return
  hideModal()
  if(current==='retry'||current==='victory'||current==='levelWin'||current==='reward'){
   prepare()
@@ -1859,11 +1746,9 @@ function inputEvents(){
  })
 }
 function loop(now){
- const elapsed=frameAt?Math.max(0,(now-frameAt)/1000):0
+ const dt=frameAt?lim((now-frameAt)/1000,0,.09):0
  frameAt=now
- if(delivery&&!document.hidden)flyGift(elapsed)
- else if(!modal&&!document.hidden){
-  const dt=Math.min(elapsed,.09)
+ if(!modal&&!document.hidden){
   const parts=Math.max(1,Math.ceil(dt/.022))
   for(let i=0;i<parts;i++)tick(dt/parts)
   progress();draw();Reel.frame()

@@ -97,17 +97,6 @@ h2{font:42rem/1.1 Lilita;color:#703a93}
 .gift svg{position:absolute;bottom:4rem;left:0;width:270rem;height:97rem;filter:drop-shadow(0 5rem 1rem #a3674644)}
 .gift canvas{position:absolute;left:24rem;top:0;animation:unbox .6s cubic-bezier(.1,.39,.23,1.3) both,bob 2s .62s ease-in-out infinite;transform-origin:50% 85%}
 .gift:after{content:"";position:absolute;top:20rem;right:18rem;width:47rem;height:55rem;clip-path:polygon(50% 0,63% 38%,100% 50%,63% 62%,50% 100%,37% 62%,0 50%,37% 38%);background:#ffce27;animation:bob 1.45s infinite}
-/* First-time level gifts only. Keep the modal's input shield through landing. */
-.levelWin .gift{border-radius:28rem;overflow:visible}
-.levelWin .gift canvas{animation:unbox .63s .25s cubic-bezier(.1,.39,.23,1.3) both,bob 2s .9s ease-in-out infinite}
-.levelWin .gift i{position:absolute;left:50%;top:42%;width:26rem;height:32rem;margin:-16rem -13rem;pointer-events:none;background:#ffe25e;clip-path:polygon(50% 0,62% 38%,100% 50%,62% 62%,50% 100%,38% 62%,0 50%,38% 38%);opacity:0;animation:levelTwinkle 1.2s .32s ease-out both}
-@keyframes levelTwinkle{0%{opacity:0;transform:rotate(var(--turn)) translateY(-36rem) scale(.3)}40%{opacity:1}100%{opacity:0;transform:rotate(var(--turn)) translateY(-175rem) scale(.8)}}
-#panel.levelWin .giftName{color:#ad377e}
-#game.delivering #overlay{background:transparent;backdrop-filter:none;-webkit-backdrop-filter:none;transition:background-color .23s,backdrop-filter .23s}
-#game.delivering #panel{opacity:0;transition:opacity .23s;animation:none;pointer-events:none}
-#game.delivering .gift canvas{animation:none;visibility:hidden}
-#game.delivering #tray [data-slot="0"] canvas{visibility:hidden}
-.giftFlight{position:absolute;inset:0;width:100%;height:100%;pointer-events:none}
 @keyframes unbox{0%{transform:scale(.4,.12) translateY(55rem)}52%{transform:scale(.9,1.09) translateY(-6rem)}90%{transform:scale(1.04,.96)}100%{transform:scale(1)}}
 .prizeRow .star{width:114rem;height:114rem;transform:rotate(-15deg)}
 .prizeRow .star:last-child{transform:rotate(15deg)}
@@ -673,5 +662,5 @@ OTHER DEALINGS IN THE FONT SOFTWARE.
  <div class="handoff"><h2>For grown-ups</h2><p>Progress saves on this device. Leave during a wave and you’ll restart that wave with your team. For a quiet break, pause or use the speaker button.</p><p>Open the star book to try the Playroom. The castle waits for you.</p><button type="button" data-do="stay" autofocus>Back to pause</button></div>
 </dialog>
 <script src="../audio.js?v=5f912cc6a7e5"></script>
-<script src="../game.js?v=4d342c686a3b"></script>
+<script src="../game.js?v=b24d697fdeba"></script>
 </body></html>

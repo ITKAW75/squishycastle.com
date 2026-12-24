@@ -83,15 +83,15 @@ static const char *steps[] = {
  * has opened a wave on that account. A return from Garden must preserve it. */
 #define ROOM(js) "(()=>{const root=document.querySelector('squishy-playroom')?.shadowRoot;if(!root)return false;" \
     "const q=s=>root.querySelector(s), visible=e=>!!e?.getClientRects().length;" \
-    "const plot=q('[data-plot=\\\"0\\\"]'), campaign=localStorage.getItem('squishy-castle-garden-v1'), saved=JSON.parse(localStorage.getItem('squishy-castle-playroom-garden-v1'));" js "})()"
+    "const plot=q('[data-plot][data-id=\"0\"]'), campaign=localStorage.getItem('squishy-castle-garden-v1'), saved=JSON.parse(localStorage.getItem('squishy-castle-playroom-garden-v1'));" js "})()"
 static const char *garden_steps[] = {
-  ROOM("if(!visible(q('.garden-enter'))||JSON.parse(campaign)?.board?.length!==9)return false;sessionStorage.setItem('qa-original',campaign);q('.garden-enter').click();return true;"),
-  ROOM("const tile=q('[data-pick=\\\"0\\\"]');if(!visible(q('.garden'))||!visible(tile)||!visible(plot))return false;tile.click();q('[data-plot=\\\"0\\\"]').click();return true;"),
-  ROOM("if(!visible(plot)||plot.dataset.id!=='0'||saved?.slots?.[0]!==0)return false;const sound=q('.garden-sound'),before=sound.getAttribute('aria-label');sound.click();const changed=sound.getAttribute('aria-label')!==before;q('.pearls').click();plot.click();sound.click();return changed&&sound.getAttribute('aria-label')===before&&!!plot.querySelector('.garden-snack');"),
+  ROOM("if(!visible(q('.garden-enter'))||JSON.parse(campaign)?.board?.length!==9||saved?.version!==1||!saved.slots?.includes(0))return false;sessionStorage.setItem('qa-original',campaign);q('.garden-enter').click();return true;"),
+  ROOM("const tile=q('[data-pick=\"0\"]');if(!visible(q('.garden'))||!visible(tile)||!visible(plot)||plot.dataset.id!=='0')return false;plot.click();return true;"),
+  ROOM("if(!visible(plot)||!saved?.slots?.includes(0))return false;const sound=q('.garden-sound'),before=sound.getAttribute('aria-label');sound.click();const changed=sound.getAttribute('aria-label')!==before;q('.pearls').click();plot.click();sound.click();return changed&&sound.getAttribute('aria-label')===before&&!!plot.querySelector('.garden-snack');"),
   ROOM("if(!visible(q('.garden-back'))||campaign!==sessionStorage.getItem('qa-original'))return false;q('.garden-back').click();return true;"),
   ROOM("if(!visible(q('.garden-enter'))||visible(q('.garden')))return false;const sound=q('.sound'),before=sound.getAttribute('aria-label');sound.click();const off=sound.getAttribute('aria-label')!==before;sound.click();return off&&sound.getAttribute('aria-label')===before;"),
-  ROOM("if(saved?.slots?.[0]!==0)return false;location.reload();return true;"),
-  ROOM("if(!visible(q('.garden-enter'))||saved?.slots?.[0]!==0)return false;q('.garden-enter').click();return true;"),
+  ROOM("if(!saved?.slots?.includes(0))return false;location.reload();return true;"),
+  ROOM("if(!visible(q('.garden-enter'))||!saved?.slots?.includes(0))return false;q('.garden-enter').click();return true;"),
   ROOM("if(!visible(plot)||plot.dataset.id!=='0'||campaign!==sessionStorage.getItem('qa-original'))return false;q('.garden-back').click();return true;")
 };
 static int garden_stage;
