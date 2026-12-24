@@ -76,6 +76,43 @@
     @media (min-width:1000px) and (min-aspect-ratio:11/10){
       .mast .desktop-download{display:inline-flex;margin-right:1vw;background:linear-gradient(#fff,#e2ffed);color:#196849;box-shadow:0 3px #37a379,0 6px 12px #33688633}
     }
+    .mast .activities{
+      margin-right:max(7px,1vw);color:#11635c;white-space:nowrap;
+      background:linear-gradient(#fbfffe,#cefff0);
+      box-shadow:0 3px #259985,0 6px 12px #22657644,inset 0 -3px #8ae6d0
+    }
+    .mast .activities svg{width:1.65em;height:1.65em;margin:-.3em -.1em -.24em -.3em}
+    .mast :is(.enter-room,.activities){justify-content:center;white-space:nowrap;min-height:42px}
+    .mast .guide-link{flex:none}
+    @media(max-aspect-ratio:9/10){
+      .mast :is(.enter-room,.activities){min-height:44px}
+      .mast .music{width:clamp(42px,7.7vw,54px);height:clamp(42px,7.7vw,54px)}
+    }
+    @media(max-aspect-ratio:9/10) and (max-width:980px){
+      .mast .guide-link{width:clamp(42px,7.7vw,54px);height:clamp(42px,7.7vw,54px)}
+    }
+    @media(max-width:720px) and (max-aspect-ratio:9/10){
+      .mast :is(.enter-room,.activities){font-size:3.1vw;padding-inline:.7em;margin-right:7px}
+    }
+    @media(min-aspect-ratio:901/1000) and (max-width:980px){
+      .mast :is(.enter-room,.activities){padding:.35em .7em}
+    }
+    @media(min-aspect-ratio:901/1000) and (max-width:720px){
+      .mast :is(.enter-room,.activities){font-size:clamp(12px,2vw,14px)}
+    }
+    @media(max-width:500px), (max-width:564px) and (max-aspect-ratio:9/10){
+      .mast{left:max(2.5vw,env(safe-area-inset-left));right:max(2.5vw,env(safe-area-inset-right))}
+      .mast :is(.enter-room,.activities){font-size:clamp(13px,3.55vw,17px);padding-inline:.47em;gap:.29em;margin-right:7px}
+      .mast :is(.enter-room img,.activities svg){margin-left:-.13em}
+    }
+    @media(max-width:374px){
+      .mast :is(.enter-room,.activities){font-size:clamp(12px,calc(5vw - 4px),15px)}
+    }
+    @media(min-aspect-ratio:901/1000) and (max-width:500px),
+          (min-aspect-ratio:901/1000) and (max-width:720px) and (min-height:501px){
+      .mast{top:max(3px,env(safe-area-inset-top,0px))}
+      .mast :is(.enter-room,.activities){min-height:38px}
+    }
   </style>
   <script src="./castle.js?v=36ba74f72f32" defer></script>
 <script src="/site-count.js" data-page="home" referrerpolicy="no-referrer" async></script>
@@ -112,10 +149,26 @@
       </picture>
       <div class="sparkles" aria-hidden="true"></div>
       <div class="mast">
-        <span class="brand"><svg aria-hidden="true"><use href="#isles"/></svg>Verdant Isles</span>
         <a class="help save-link" href="#parents"><svg aria-hidden="true"><use href="#add-screen"/></svg>Add to Home Screen</a>
         <a class="help desktop-download" href="./download/" aria-label="Download for Windows or Linux"><svg aria-hidden="true"><use href="#download"/></svg>Download</a>
         <a class="enter-room" href="./playroom/"><img alt="" src="./favicon.webp" width="42" height="42">Playroom</a>
+        <a class="help activities" href="./printables/">
+          <svg aria-hidden="true" viewBox="0 0 36 36" fill="none" stroke-width="1.45" stroke-linejoin="round">
+            <g transform="rotate(-21 16 30)" stroke="#d48726">
+              <path d="M9 11 13 4 17 11V30Q17 32 15 32H11Q9 32 9 30Z" fill="#ffbe28"/>
+              <path d="M9 14H17V26H9Z" fill="#fff090"/><path d="M9 11H17M9 29H17"/>
+            </g>
+            <g transform="rotate(24 20 30)" stroke="#6150bc">
+              <path d="M19 11 23 4 27 11V30Q27 32 25 32H21Q19 32 19 30Z" fill="#9163ff"/>
+              <path d="M19 14H27V26H19Z" fill="#ceb4ff"/><path d="M19 11H27M19 29H27"/>
+            </g>
+            <g stroke="#c82d66">
+              <path d="M13.5 9 18 1.7 22.5 9V31Q22.5 33 20.5 33H15.5Q13.5 33 13.5 31Z" fill="#ff6393"/>
+              <path d="M13.5 12H22.5V27H13.5Z" fill="#ffb8cb"/><path d="M13.5 9H22.5M13.5 30H22.5"/>
+              <path d="M16 14V24" stroke="white" stroke-linecap="round" opacity=".8"/>
+            </g>
+          </svg>Activities
+        </a>
         <a class="help guide-link" href="#how" aria-label="How to play"><svg aria-hidden="true"><use href="#book"/></svg><span>How to play</span></a>
         <button type="button" hidden class="help music" id="music-toggle" aria-pressed="false" aria-label="Home screen music" title="Play music">
           <svg aria-hidden="true" viewBox="0 0 32 32"><path fill="currentColor" d="M11 6 28 3v19c0 5-11.5 7.5-11.5 1 0-3.6 5.2-5.7 8.1-4.5v-9l-10.2 2V25c0 5.8-11.6 7.3-11.6 1.2 0-3.7 5.2-5.7 8.2-4.5Z"/><path class="off" d="M4 4 28 28" fill="none" stroke="#fff" style="stroke:white;stroke-width:7"/><path class="off" d="M4 4 28 28" fill="none"/></svg>
