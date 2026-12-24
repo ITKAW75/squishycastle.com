@@ -1570,7 +1570,7 @@ async function openPlayroom(){
  if(dialog.open||trigger.disabled)return
  trigger.disabled=true
  try {
-  await import('./playroom/room.js?v=f6de05c3ee2f')
+  await import('./playroom/room.js?v=747900f6c8e3')
   if(modal!=='book'||!trigger.isConnected)return
   dialog.onclose=()=>{
    SFX.playroom(false)

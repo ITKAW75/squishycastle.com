@@ -76,8 +76,9 @@ static const char *steps[] = {
   "(()=>{if(document.documentElement.dataset.gameReady!=='true')return false;document.querySelector('[data-skip]')?.click();return !!document.querySelector('#start')})()",
   "(()=>{let e=document.querySelector('#start');if(!e||e.disabled)return false;e.click();return true})()",
   "location.pathname.includes('/play/') && ['go','library','hold'].every(id=>document.getElementById(id)) && Array.from(document.images).every(i=>!i.currentSrc||!i.complete||i.naturalWidth>0)",
-  "(()=>{let e=document.getElementById('go');if(!e||e.disabled)return false;e.click();return true})()",
-  "(()=>{document.getElementById('hold').click();return location.pathname.includes('/play/')})()"
+  "(()=>{let e=document.getElementById('go');if(!e||e.disabled||!e.onclick||!document.getElementById('hold')?.onclick)return false;e.click();return JSON.parse(localStorage.getItem('squishy-castle-garden-v1'))?.board?.length===9})()",
+  "(()=>{document.getElementById('hold').click();return location.pathname.includes('/play/')&&!document.getElementById('overlay').hidden})()",
+  "(()=>{window.qaAfterPause??=Date.now();return Date.now()-window.qaAfterPause>2500})()"
 };
 /* The upgrade check runs only in the disposable CI user. The previous version
  * has opened a wave on that account. A return from Garden must preserve it. */
@@ -85,8 +86,13 @@ static const char *steps[] = {
     "const q=s=>root.querySelector(s), visible=e=>!!e?.getClientRects().length;" \
     "const plot=q('[data-plot][data-id=\"0\"]'), campaign=localStorage.getItem('squishy-castle-garden-v1'), saved=JSON.parse(localStorage.getItem('squishy-castle-playroom-garden-v1'));" js "})()"
 static const char *garden_steps[] = {
-  ROOM("if(!visible(q('.garden-enter'))||JSON.parse(campaign)?.board?.length!==9||saved?.version!==1||!saved.slots?.includes(0))return false;sessionStorage.setItem('qa-original',campaign);q('.garden-enter').click();return true;"),
-  ROOM("const tile=q('[data-pick=\"0\"]');if(!visible(q('.garden'))||!visible(tile)||!visible(plot)||plot.dataset.id!=='0')return false;plot.click();return true;"),
+  ROOM("if(!visible(q('.garden-enter')))return false;sessionStorage.setItem('qa-original',campaign);console.log('Garden QA: campaign cells',JSON.parse(campaign)?.board?.length,'slots',saved?.slots?.length);return true;"),
+  ROOM("if(JSON.parse(campaign)?.board?.length!==9)return false;q('.garden-enter').click();return true;"),
+#ifdef UPGRADE_SEED
+  ROOM("const tile=q('[data-pick=\"0\"]'),spot=q('[data-plot=\"0\"]');if(!visible(q('.garden'))||!visible(tile)||!visible(spot))return false;tile.click();spot.click();return true;"),
+#else
+  ROOM("if(!visible(q('.garden'))||saved?.version!==1||!saved.slots?.includes(0)||!visible(plot)||plot.dataset.id!=='0')return false;plot.click();return true;"),
+#endif
   ROOM("if(!visible(plot)||!saved?.slots?.includes(0))return false;const sound=q('.garden-sound'),before=sound.getAttribute('aria-label');sound.click();const changed=sound.getAttribute('aria-label')!==before;q('.pearls').click();plot.click();sound.click();return changed&&sound.getAttribute('aria-label')===before&&!!plot.querySelector('.garden-snack');"),
   ROOM("if(!visible(q('.garden-back'))||campaign!==sessionStorage.getItem('qa-original'))return false;q('.garden-back').click();return true;"),
   ROOM("if(!visible(q('.garden-enter'))||visible(q('.garden')))return false;const sound=q('.sound'),before=sound.getAttribute('aria-label');sound.click();const off=sound.getAttribute('aria-label')!==before;sound.click();return off&&sound.getAttribute('aria-label')===before;"),

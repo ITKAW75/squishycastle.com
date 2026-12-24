@@ -208,3 +208,5 @@
 .garden .garden-field{isolation:isolate}
 .garden .garden-head .garden-pause svg{width:55%;height:55%}
 .garden.tall .garden-head h2{font-size:min(6.4vw,4.35vh,58px)}
+.garden .garden-place-key:not(:focus){opacity:0}
+.garden .garden-place-key{z-index:2;pointer-events:none}

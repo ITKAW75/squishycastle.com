@@ -202,6 +202,7 @@ export function makeGarden(room,{collected,icon,magic,sounds,unlockSound,reduced
    sync()
   }
   function sync(){
+   stage.querySelectorAll('.garden-place-key').forEach(b=>b.remove())
    view.classList.toggle('offering',feeding);view.classList.toggle('planting',chosen!==null)
    bowl.setAttribute('aria-pressed',String(feeding))
    for(const b of tray.querySelectorAll('[data-pick]'))b.setAttribute('aria-pressed',String(+b.dataset.pick===chosen))
@@ -482,12 +483,34 @@ export function makeGarden(room,{collected,icon,magic,sounds,unlockSound,reduced
   for(const event of ['pointercancel','lostpointercapture'])view.addEventListener(event,e=>{if(e.pointerId===pointer?.pid)cancel()})
   view.addEventListener('contextmenu',e=>e.preventDefault())
   view.addEventListener('dragstart',e=>e.preventDefault())
+  // A keyboard or switch user can still choose a clearing without a pointer.
+  function chooseWithKeys(id){
+    choose(id)
+    for(const b of bounds){
+      const q=free(b.z,(b.x1+b.x2)/2,(b.y1+b.y2)/2)
+      if(!q)continue
+      const el=document.createElement('button'),at=project(q)
+      el.className='garden-hint garden-place-key'
+      el.setAttribute('aria-label','Place '+toys[id].name+' in '+b.name)
+      xy(el,at.x,at.y)
+      el.onclick=()=>{
+        if(id!==chosen)return
+        const spot=free(b.z,at.x,at.y)
+        place({z:b.z,place:spot},id,null)
+        if(spot)people[people.length-1].el.focus({preventScroll:true})
+      }
+      stage.append(el)
+    }
+    const first=stage.querySelector('.garden-place-key')
+    if(first)first.focus({preventScroll:true})
+    else live.textContent='Garden full. Return a friend to the tray first.'
+  }
   view.addEventListener('click',e=>{
    if(e.detail)return
    const c=e.target.closest('button')
    if(!c)return
    unlockSound()
-   if(c.matches('[data-pick]'))choose(Number(c.dataset.pick))
+   if(c.matches('[data-pick]'))chooseWithKeys(Number(c.dataset.pick))
    else if(c===bowl)feedMode()
    else if(c.matches('[data-plot]'))play(people.find(p=>p.el===c),feeding)
   })
@@ -687,7 +710,8 @@ export function makeGarden(room,{collected,icon,magic,sounds,unlockSound,reduced
   })
   window.addEventListener('blur',()=>{if(!view.hidden){cancel();still();rest()}})
   reduced.addEventListener('change',()=>{paused=reduced.matches;still();paintPause();rest(1200)})
-  new ResizeObserver(layoutGarden).observe(view)
+  // Late-loading styles can change the measured stage. Paint outside the resize delivery.
+  new ResizeObserver(()=>requestAnimationFrame(layoutGarden)).observe(view)
   window.addEventListener('resize',layoutGarden)
   return {open,close,syncSound,refresh,get active(){return !view.hidden}}
 }

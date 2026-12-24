@@ -12,10 +12,15 @@ if [[ "${GITHUB_ACTIONS:-}" == true ]]; then
     curl --fail --silent --show-error --retry 3 --max-time 120 -o "$prev" https://raw.githubusercontent.com/ITKAW75/squishycastle.com/251d0024b526f9b8aafe34507324ef298c88f45b/download/SquishyCastle-x86_64.flatpak
     echo "97b4ad022aaf58d21d14eca0bc7c42b095f4baddbf208cbc5626096d042a94ff  $prev" | sha256sum -c -
     flatpak --user install --noninteractive --assumeyes --bundle "$prev"
-    timeout 110 flatpak --user run "${flags[@]}" "$id" --smoke-test | tee previous.txt
+    # A test-only driver waits for the previous game's asynchronous image decode
+    # and click handlers, then verifies that starting a wave really saved a board.
+    driver="$(mktemp -d)"
+    cc -std=c17 -O2 -DUPGRADE_SEED desktop-linux/main.c -o "$driver/check" $(pkg-config --cflags --libs webkitgtk-6.0 gtk4 libsoup-3.0)
+    legacy=(--filesystem="$driver:ro" --command="$driver/check")
+    timeout 110 flatpak --user run "${flags[@]}" "${legacy[@]}" "$id" --smoke-test | tee previous.txt
     grep -q SQUISHY_LINUX_SMOKE_PASS previous.txt
     # Open the previous Garden and let its own interface place and save Rosie.
-    timeout 110 flatpak --user run "${flags[@]}" --env=SQUISHY_UPGRADE_CHECK=1 "$id" --smoke-test | tee previous-garden.txt
+    timeout 110 flatpak --user run "${flags[@]}" --env=SQUISHY_UPGRADE_CHECK=1 "${legacy[@]}" "$id" --smoke-test | tee previous-garden.txt
     grep -q SQUISHY_GARDEN_UPGRADE_PASS previous-garden.txt
     grep -q SQUISHY_LINUX_SMOKE_PASS previous-garden.txt
     install_flags+=(--reinstall)
