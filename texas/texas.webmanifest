@@ -1,0 +1,22 @@
+{
+  "name": "Texas Squishies | Squishy Castle",
+  "short_name": "Texas Squishies",
+  "description": "Meet six Texas Edition squishy toy concepts, from a glittery longhorn to a cowboy dumpling. Pick your favorite in the free Squishy Castle community vote.",
+  "start_url": "./",
+  "scope": "./",
+  "display": "browser",
+  "theme_color": "#94eaff",
+  "background_color": "#fff9ee",
+  "icons": [
+    {
+      "src": "star-192.png",
+      "type": "image/png",
+      "sizes": "192x192"
+    },
+    {
+      "src": "star-512.png",
+      "type": "image/png",
+      "sizes": "512x512"
+    }
+  ]
+}
