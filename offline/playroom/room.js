@@ -1,7 +1,7 @@
 import {toys} from './toys.js?v=830a15964176'
 import {makeModel} from './soft.js'
 import {makeMagic, makeSounds, stamp} from './magic.js?v=6f5fd0644a89'
-import {makeGarden} from './garden.js?v=20ccc486169f'
+import {makeGarden} from './garden.js?v=eb9126854474'
 
 const asset = path => new URL(path,import.meta.url).href
 const icons = {
@@ -40,7 +40,7 @@ class SquishyPlayroom extends HTMLElement {
     const $=selector=>root.querySelector(selector)
     root.innerHTML=`
       <link rel="stylesheet" href="${asset('room.css?v=16f87f792c0b')}">
-      <link rel="stylesheet" href="${asset('garden.css?v=82a5c1110e00')}">
+      <link rel="stylesheet" href="${asset('garden.css?v=38681e1ed7bb')}">
       <div class="room ${inGame?'in-game':''}" style="visibility:hidden">
         <div class="sky" aria-hidden="true"></div><div class="clouds" aria-hidden="true"></div>
         <header>

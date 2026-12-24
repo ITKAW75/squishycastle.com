@@ -39,8 +39,8 @@
 }
 .garden.tall .garden-head h2{font-size:clamp(20px,min(6.7vw,4.35vh),58px);margin-inline:auto;align-self:flex-start;margin-top:.08em}
 .garden-head .cream,.garden-fold.cream{height:var(--fold);width:var(--fold);font-size:calc(var(--fold)*.39)}
-.garden-sound{margin-left:auto}
-.garden.tall .garden-sound{margin-left:0}
+.garden-pause{margin-left:auto}
+.garden.tall .garden-pause{margin-left:0}
 .garden [data-plot]{
   position:absolute;transform:translate(-50%,-50%);height:max(46px,var(--unit));width:max(47px,var(--unit));
   border-radius:42%;font-size:var(--unit);outline-offset:0;scale:1
@@ -155,11 +155,6 @@
   padding:.065em .6em .13em;border:.1em solid white;border-radius:2em;box-shadow:0 .12em #ae2673
 }
 .garden .pearls[aria-pressed=true]{filter:drop-shadow(0 0 4px white) drop-shadow(0 0 5px #ffed46);transform:translateY(-6%)}
-.garden [data-plot][data-id]:nth-child(7n+2):not(.lifting,.fed,.reply,.pressed,.happy,.aim) .garden-friend{animation:garden-breathe 15s var(--breath,0s) ease-in-out infinite}
-.garden [data-plot]:nth-child(9){--breath:-4.5s}
-.garden [data-plot]:nth-child(16){--breath:-9.5s}
-.garden [data-plot]:nth-child(23){--breath:-12.5s}
-@keyframes garden-breathe{0%,12%,100%{scale:1}6%{scale:1.032 .955}}
 .garden.folded .garden-dock{justify-content:space-between;padding-inline:3vmin}
 .garden-ghost{position:absolute;z-index:4;transform:translate(-50%,-50%) rotate(-6deg);width:var(--unit);height:var(--unit);filter:drop-shadow(0 6px 4px #4e285166)}
 .carrying-pearl .garden-ghost .garden-friend,.garden-snack{
@@ -179,3 +174,39 @@
  .garden [data-plot].pressed .garden-friend{transform:scale(1.01,.97)}
  .garden-shimmers i{opacity:.45}
 }
+
+/* Free placement and quiet buddy interactions. */
+.garden-field{touch-action:none}
+.garden-head{z-index:3}
+.garden .garden-field [data-plot]{transition:none;overflow:visible;transform:translate(-50%,-50%);background:transparent;scale:1}
+.garden .garden-field [data-plot] .garden-friend{animation:none;will-change:auto;transition:none}
+.garden .garden-field [data-plot]:hover{filter:brightness(1.025)}
+.garden .garden-pad{transition:opacity .2s}
+.garden [data-id].paired .garden-pad{border-color:#fffdd4c2;box-shadow:0 0 .066em .032em var(--bond),inset 0 0 .08em var(--bond)}
+.garden .garden-links .aura{opacity:.76}
+.garden .garden-links .thread{stroke:#fffacb}
+.garden .garden-links .spark{stroke-dashoffset:-47}
+.garden .garden-dock{z-index:3}
+.garden .garden-ghost{z-index:6}
+.garden .garden-ghost .garden-friend{filter:drop-shadow(0 1px 2px #fff)}
+.garden-hint{position:absolute;pointer-events:none;transform:translate(-50%,-50%);width:calc(var(--unit)*.82);height:calc(var(--unit)*.38);border-radius:50%;background:#fff9bb78;border:2px solid #fffbe2;box-shadow:0 0 7px 2px #ffde5c,inset 0 0 8px white}
+.garden .pond .garden-pad{background:radial-gradient(ellipse,#178aaf6b,#6edbf34d 68%,#e6fdffa1);border:solid .018em #fff9}
+.garden .pond.paired .garden-pad{border-color:#ffffe1}
+.garden .hello{pointer-events:none;position:absolute;filter:drop-shadow(0 1px 3px #fff9db);width:calc(var(--unit)*.37);height:calc(var(--unit)*.37);z-index:2;transform:translate(-50%,-50%)}
+.garden .pond-ring{position:absolute;transform:translate(-50%,-50%);width:calc(var(--unit)*.86);height:calc(var(--unit)*.29);border:2px solid white;box-shadow:0 0 3px #89faff,inset 0 0 3px #99ffff;border-radius:50%;pointer-events:none}
+.garden .garden-field [data-plot].lifting{opacity:.22}
+.garden .garden-field [data-plot].lifting .garden-friend{opacity:.85}
+.garden .garden-field [data-plot].pressed .garden-friend{transform:scale(1.11,.78)}
+.garden .garden-field [data-plot].happy .garden-friend,.garden .garden-field [data-plot].reply .garden-friend{animation:garden-hop .55s ease-in-out}
+.garden .garden-field [data-plot].fed .garden-friend{animation:garden-feast .88s ease-in-out}
+.garden .garden-field [data-plot].aim .garden-friend{transform:translateY(-5%) scale(1.06)}
+.garden .garden-field [data-plot].aim .garden-pad,.garden .garden-field [data-plot].buddy .garden-pad{box-shadow:0 0 7px 4px #ffe260,inset 0 0 6px white;border-color:white}
+.garden .garden-field [data-plot].full .garden-pad{border-color:white;box-shadow:0 0 7px 3px #ffe778}
+.garden .garden-field [data-plot]:focus-visible{outline:3px solid #7c32bc}
+.garden.pause .garden-shimmers i{animation-play-state:paused;opacity:.22}
+@media(prefers-reduced-motion:reduce){.garden .garden-field [data-plot] .garden-friend{animation:none!important;transform:none!important}}
+.garden .garden-field{isolation:isolate}
+.garden .garden-head .garden-pause svg{width:55%;height:55%}
+.garden.tall .garden-head h2{font-size:min(6.4vw,4.35vh,58px)}
+.garden .garden-place-key:not(:focus){opacity:0}
+.garden .garden-place-key{z-index:2;pointer-events:none}
