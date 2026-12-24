@@ -78,7 +78,7 @@ static const char *steps[] = {
   "location.pathname.includes('/play/') && ['go','library','hold'].every(id=>document.getElementById(id)) && Array.from(document.images).every(i=>!i.currentSrc||!i.complete||i.naturalWidth>0)",
   "(()=>{let e=document.getElementById('go');if(!e||e.disabled||!e.onclick||!document.getElementById('hold')?.onclick)return false;e.click();return JSON.parse(localStorage.getItem('squishy-castle-garden-v1'))?.board?.length===9})()",
   "(()=>{document.getElementById('hold').click();return location.pathname.includes('/play/')&&!document.getElementById('overlay').hidden})()",
-  "(()=>{window.qaAfterPause??=Date.now();return Date.now()-window.qaAfterPause>2500})()"
+  "(()=>{if(!window.qaAfterPause)window.qaAfterPause=Date.now();return Date.now()-window.qaAfterPause>2500})()"
 };
 /* The upgrade check runs only in the disposable CI user. The previous version
  * has opened a wave on that account. A return from Garden must preserve it. */
