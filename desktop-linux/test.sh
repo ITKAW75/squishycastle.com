@@ -14,9 +14,10 @@ if [[ "${GITHUB_ACTIONS:-}" == true ]]; then
     flatpak --user install --noninteractive --assumeyes --bundle "$prev"
     # A test-only driver waits for the previous game's asynchronous image decode
     # and click handlers, then verifies that starting a wave really saved a board.
+    # WebKitGTK keys its persistent storage directory by executable name.
     driver="$(mktemp -d)"
-    cc -std=c17 -O2 -DUPGRADE_SEED desktop-linux/main.c -o "$driver/check" $(pkg-config --cflags --libs webkitgtk-6.0 gtk4 libsoup-3.0)
-    legacy=(--filesystem="$driver:ro" --command="$driver/check")
+    cc -std=c17 -O2 -DUPGRADE_SEED desktop-linux/main.c -o "$driver/squishy-castle" $(pkg-config --cflags --libs webkitgtk-6.0 gtk4 libsoup-3.0)
+    legacy=(--filesystem="$driver:ro" --command="$driver/squishy-castle")
     timeout 110 flatpak --user run "${flags[@]}" "${legacy[@]}" "$id" --smoke-test | tee previous.txt
     grep -q SQUISHY_LINUX_SMOKE_PASS previous.txt
     # Open the previous Garden and let its own interface place and save Rosie.
